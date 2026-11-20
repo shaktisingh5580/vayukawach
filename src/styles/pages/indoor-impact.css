@@ -1,0 +1,81 @@
+/* Indoor Air & Impact Simulator styles */
+.indoor-summary {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: 22px;
+  margin-bottom: 20px; padding: 24px 26px; border: 1px solid rgba(255, 255, 255, 0.22);
+  border-left: 5px solid var(--m2); border-radius: 30px; background: var(--glass-bg);
+  backdrop-filter: blur(28px) saturate(1.35); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+.indoor-summary h2 { max-width: 28ch; margin: 8px 0; font-size: clamp(20px, 2.3vw, 27px); font-weight: 600; line-height: 1.2; }
+.indoor-summary p:not(.eyebrow) { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.indoor-summary .hero-chips { margin: 0; }
+
+.indoor-layout { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 16px; }
+.room-card label, .sim-controls label { display: block; font-size: 11px; color: var(--muted); margin-top: 18px; }
+.room-card label strong, .sim-controls label strong { float: right; color: var(--fg); }
+.room-card input[type='range'], .sim-controls input[type='range'] { width: 100%; accent-color: var(--m2); margin-top: 10px; }
+.room-card select, .sim-controls select { width: 100%; height: 40px; border: 1px solid var(--inner-border); border-radius: 14px; margin-top: 7px; padding: 0 10px; background: var(--card-elevated); color: var(--fg); }
+
+.room-result, .sim-savings { background: var(--grad); color: #0e241f; border-radius: 22px; padding: 18px; margin-top: 16px; }
+.sim-savings { margin-top: 0; display: flex; flex-direction: column; }
+.room-result div { display: flex; justify-content: space-between; align-items: flex-end; }
+.room-result small, .sim-savings small { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; color: rgba(14, 36, 31, 0.72); text-transform: uppercase; }
+.room-result strong { font-size: 22px; font-weight: 700; color: #0e241f; }
+.sim-savings strong { font-size: 42px; font-weight: 700; color: #0e241f; }
+.room-result span, .sim-savings span { display: block; font-size: 10px; color: rgba(14, 36, 31, 0.78); margin-top: 4px; }
+.safety-note { display: flex; gap: 7px; font-size: 10px; color: var(--muted); margin: 14px 0 0; }
+
+.indoor-recs .section-heading { margin-top: 0; }
+.indoor-grid { display: grid; gap: 10px; }
+.indoor-grid article { background: var(--inner-card); border: 1px solid var(--inner-border); border-radius: 20px; padding: 16px; display: flex; gap: 12px; }
+.rec-number { color: var(--m2); font-size: 24px; font-weight: 700; }
+.indoor-grid small { font-size: 8px; color: var(--muted); font-weight: 700; }
+.indoor-grid h3 { font-size: 14px; margin: 4px 0; }
+.indoor-grid p { font-size: 11px; color: var(--muted); margin: 0; }
+
+.indoor-comparison { margin-top: 18px; }
+.indoor-comparison h3 { font-size: 17px; margin: 0 0 12px; }
+.comparison-table { display: grid; gap: 9px; }
+.comparison-table > div { border: 1px solid var(--inner-border); border-radius: 16px; padding: 12px; background: rgba(255, 255, 255, 0.04); }
+.comparison-table > div strong { font-size: 12px; display: inline-block; margin-right: 8px; }
+.comparison-table > div > span { font-size: 9px; color: var(--muted-strong); background: rgba(255, 255, 255, 0.1); border-radius: 999px; padding: 3px 8px; }
+.comparison-table p { font-size: 10px; color: var(--muted); line-height: 1.55; margin: 7px 0 0; }
+.indoor-safety { margin-top: 16px; }
+
+.sim-tabs { display: flex; gap: 6px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 999px; background: var(--glass-bg); backdrop-filter: blur(20px); padding: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+.sim-tabs button { border: 0; border-radius: 999px; background: transparent; padding: 10px 15px; font-size: 12px; color: var(--muted); font-weight: 600; transition: 160ms var(--out); }
+.sim-tabs button.active { color: #0e241f; background: #ffffff; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22); }
+.simulator-layout { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 16px; }
+.savings-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+.savings-grid div { background: var(--inner-card); border: 1px solid var(--inner-border); border-radius: 16px; padding: 11px; display: flex; flex-direction: column; }
+.savings-grid small { font-size: 8px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.savings-grid strong { font-size: 13px; margin-top: 3px; }
+.comparison-bars { margin-top: 16px; display: grid; gap: 10px; }
+.comparison-bars > div { display: grid; grid-template-columns: 90px 1fr 70px; align-items: center; font-size: 11px; color: var(--muted-strong); }
+.comparison-bars div div { height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.comparison-bars i { display: block; height: 100%; border-radius: 999px; background: var(--grad); }
+.comparison-bars > div:first-child i { background: rgba(255, 255, 255, 0.35); }
+.comparison-bars strong { text-align: right; color: var(--fg); }
+
+.method-note { display: flex; gap: 8px; border-top: 1px solid var(--inner-border); padding-top: 12px; margin-top: 14px; color: var(--muted); }
+.method-note p { font-size: 10px; line-height: 1.55; margin: 0 0 5px; }
+.method-note div { min-width: 0; }
+.alternatives-panel { display: flex; flex-direction: column; gap: 20px; }
+.alternatives-section { margin-top: 4px; }
+.alternatives-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.alternative-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--inner-border); padding-bottom: 8px; margin-bottom: 8px; }
+.alternative-head h3 { font-size: 13px; margin: 0; }
+.alternative-head span { font-size: 9px; color: var(--muted-strong); background: rgba(255, 255, 255, 0.1); border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+.alternative-card dl { margin: 0; }
+.alternative-card dl div { padding: 5px 0; }
+.alternative-card dt { font-size: 8px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.alternative-card dd { margin: 2px 0 0; font-size: 11px; line-height: 1.55; color: var(--muted-strong); }
+.alternative-card .data-note { margin-top: 8px; }
+
+@media (max-width: 1050px) {
+  .indoor-layout, .simulator-layout, .alternatives-grid, .indoor-summary { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  .savings-grid { grid-template-columns: 1fr; }
+  .comparison-bars > div { grid-template-columns: 75px 1fr 60px; }
+}

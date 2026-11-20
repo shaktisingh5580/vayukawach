@@ -1,0 +1,84 @@
+/* Family Protection, AI Advisor, and Settings pages */
+.family-banner { display: flex; align-items: center; gap: 12px; padding: 18px; color: var(--m2); }
+.family-banner strong { font-size: 14px; color: var(--fg); }
+.family-banner p { font-size: 11px; color: var(--muted); margin: 4px 0 0; }
+.family-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+.family-grid section { background: var(--inner-card); border: 1px solid var(--inner-border); border-radius: 24px; padding: 18px; }
+.family-grid section.applies { border-color: rgba(126, 232, 208, 0.45); background: rgba(126, 232, 208, 0.12); }
+.family-icon { width: 40px; height: 40px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); color: var(--m2); display: grid; place-items: center; }
+.family-grid small { font-size: 8px; color: var(--muted); font-weight: 700; letter-spacing: 0.08em; }
+.family-grid h2 { font-size: 17px; font-weight: 600; margin: 12px 0 7px; }
+.family-grid p { font-size: 11px; color: var(--muted); line-height: 1.6; }
+.family-links { margin-top: 16px; }
+.mask-card { margin-top: 14px; background: var(--grad); color: #0e241f; padding: 20px; display: flex; align-items: center; justify-content: space-between; }
+.mask-card small { font-size: 8px; color: rgba(14, 36, 31, 0.72); font-weight: 700; }
+.mask-card h2 { font-size: 18px; font-weight: 700; margin: 4px 0; color: #0e241f; }
+.mask-card p { width: 45%; font-size: 11px; color: rgba(14, 36, 31, 0.85); }
+
+.share-card { margin-top: 14px; padding: 20px; }
+.share-card > p { margin: 8px 0 12px; font-size: 12px; line-height: 1.6; color: var(--muted-strong); max-width: 62ch; }
+.share-card .profile-actions { justify-content: flex-start; margin-bottom: 8px; }
+.share-card [role='status'] { min-height: 1.2em; margin: 0; }
+.share-preview { margin-top: 10px; font-size: 11px; color: var(--muted-strong); }
+.share-preview summary { cursor: pointer; font-weight: 700; color: var(--m2); }
+.share-preview pre { margin: 8px 0 0; padding: 12px; border: 1px solid var(--inner-border); border-radius: 14px; background: rgba(0, 0, 0, 0.3); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.advisor-layout {
+  display: grid; grid-template-columns: 260px 1fr; height: calc(100vh - 190px); min-height: 500px;
+  background: var(--glass-bg); backdrop-filter: blur(28px) saturate(1.35); border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 30px; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+.advisor-layout aside { border-right: 1px solid var(--inner-border); padding: 18px; background: rgba(255, 255, 255, 0.03); }
+.advisor-profile { text-align: center; border-bottom: 1px solid var(--inner-border); padding: 10px 10px 18px; }
+.bot-avatar { width: 36px; height: 36px; border-radius: 999px; background: var(--grad); color: #0e241f; display: grid; place-items: center; }
+.bot-avatar.large { width: 52px; height: 52px; margin: auto; }
+.advisor-profile h2 { font-size: 17px; font-weight: 600; margin: 8px 0 5px; }
+.advisor-profile p { font-size: 10px; color: var(--muted); margin: 3px 0; }
+.suggested { padding-top: 14px; }
+.suggested small { font-size: 8px; color: var(--muted); }
+.suggested button { width: 100%; border: 0; border-bottom: 1px solid var(--inner-border); background: transparent; padding: 12px 2px; text-align: left; font-size: 10px; color: var(--muted-strong); display: flex; justify-content: space-between; }
+.suggested button:hover { color: var(--fg); }
+
+.conversation { display: flex; flex-direction: column; }
+.messages { flex: 1; padding: 24px; overflow: auto; }
+.message { display: flex; gap: 8px; margin-bottom: 12px; }
+.message p { max-width: 620px; background: var(--inner-card); border: 1px solid var(--inner-border); border-radius: 18px 18px 18px 6px; padding: 12px 14px; font-size: 13px; line-height: 1.65; margin: 0; }
+.message.user { justify-content: flex-end; }
+.message.user p { border-radius: 18px 18px 6px 18px; background: var(--grad); color: #0e241f; font-weight: 500; border-color: transparent; }
+.message-body { max-width: 78%; }
+.message-body p { max-width: 100%; }
+.message-source { display: block; font-size: 8px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+.message.user .message-body { margin-left: auto; }
+.message.user .message-source { text-align: right; }
+
+.chat-input { margin: 0 24px; border: 1px solid var(--inner-border); border-radius: 999px; height: 52px; display: flex; align-items: center; padding: 5px 6px 5px 14px; background: var(--inner-card); }
+.chat-input input { flex: 1; border: 0; outline: 0; padding: 0 10px; font-size: 12px; background: transparent; }
+.chat-input button { width: 40px; height: 40px; border: 0; border-radius: 999px; background: var(--grad); color: #0e241f; display: grid; place-items: center; }
+.chat-input button:disabled { opacity: 0.5; }
+.ai-disclaimer { text-align: center; font-size: 8px; color: var(--muted); margin: 7px; }
+
+.settings-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.settings-card { margin-bottom: 14px; }
+.settings-card .card-heading { margin-bottom: 8px; }
+.settings-card > .secondary-button { margin-top: 8px; }
+.status-list { margin: 10px 0 0; }
+.status-list div { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--inner-border); padding: 8px 0; font-size: 11px; }
+.status-list dt { color: var(--muted); }
+.status-list dd { margin: 0; text-align: right; max-width: 65%; }
+.privacy-card p { font-size: 11px; color: var(--muted); line-height: 1.65; }
+
+@media (max-width: 1050px) {
+  .family-grid { grid-template-columns: 1fr 1fr; }
+  .settings-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  .family-grid, .settings-layout { grid-template-columns: 1fr; }
+  .mask-card { align-items: flex-start; flex-direction: column; }
+  .mask-card p { width: 100%; }
+  .advisor-layout { grid-template-columns: 1fr; height: calc(100vh - 160px); }
+  .advisor-layout aside { display: none; }
+  .chat-input { margin: 0 12px; }
+  .message-body { max-width: 88%; }
+  .share-card .profile-actions .secondary-button { width: 100%; justify-content: center; font-size: 12px; }
+}
