@@ -1,0 +1,102 @@
+/* Frosted-glass dialogs, location search, onboarding flow, and profile forms */
+.modal-backdrop { position: fixed; z-index: 100; inset: 0; background: rgba(0, 0, 0, 0.65); display: flex; align-items: flex-start; justify-content: flex-end; padding: 76px 38px; }
+
+.modal, dialog.modal {
+  position: fixed; inset: 76px 38px auto auto; margin: 0; width: min(430px, calc(100vw - 24px));
+  max-height: calc(100vh - 100px); overflow: auto; background: rgba(26, 30, 28, 0.88);
+  backdrop-filter: blur(28px) saturate(1.35); -webkit-backdrop-filter: blur(28px) saturate(1.35);
+  color: var(--fg); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 28px; padding: 22px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 28px 80px rgba(0, 0, 0, 0.85);
+}
+
+dialog.modal::backdrop { background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(6px); }
+
+dialog.onboarding-modal {
+  width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 48px); inset: 24px auto auto 50%;
+  transform: translateX(-50%); border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 32px; padding: 24px;
+  background: radial-gradient(circle at 100% 0, rgba(142, 240, 214, 0.14), transparent 16rem), rgba(24, 28, 26, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 32px 96px rgba(0, 0, 0, 0.9);
+}
+
+.modal-heading { display: flex; align-items: flex-start; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--inner-border); }
+.modal-heading small { font-size: 8px; color: var(--m2); text-transform: uppercase; letter-spacing: 0.1em; }
+.modal-heading h2 { font-size: 22px; font-weight: 600; margin: 3px 0; }
+.onboarding-intro { margin: 0 0 4px; font-size: 12px; line-height: 1.55; color: var(--muted); }
+.onboarding-progress { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 14px 0 10px; padding-left: 0; list-style: none; }
+.onboarding-progress li { list-style: none; min-width: 0; }
+.onboarding-step { min-height: 280px; }
+.onboarding-step-title h3 { font-size: 24px; }
+.onboarding-step-chip { padding: 0; border: 1px solid var(--inner-border); border-radius: 16px; background: var(--inner-card); }
+.onboarding-step-chip > button { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 58px; padding: 8px 10px; border: 0; border-radius: inherit; background: transparent; color: inherit; font: inherit; text-align: left; cursor: default; }
+.onboarding-step-chip.done > button { cursor: pointer; }
+.onboarding-step-chip.done > button:hover { background: rgba(255, 255, 255, 0.1); }
+.onboarding-step-chip > button > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.onboarding-step-chip > button strong { font-size: 11px; font-weight: 700; line-height: 1.25; }
+.onboarding-step-chip > button small { font-size: 9px; line-height: 1.3; opacity: 0.72; }
+
+.onboarding-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+.onboarding-summary > div { padding: 10px 12px; border: 1px solid var(--inner-border); border-radius: 14px; background: var(--inner-card); }
+.onboarding-summary dt { font-size: 8px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.onboarding-summary dd { margin: 4px 0 0; font-size: 12px; line-height: 1.45; }
+.summary-privacy { display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; }
+.current-location { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted-strong); margin: 0 0 12px; }
+.onboarding-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--inner-border); padding-top: 14px; margin-top: 16px; }
+.onboarding-actions > div { display: flex; gap: 8px; }
+.onboarding-actions .primary-button { min-width: 142px; }
+
+.location-search .search-box { margin-top: 14px; }
+.location-search.compact .search-box { margin-top: 0; }
+.search-box { height: 46px; border: 1px solid var(--inner-border); border-radius: 999px; margin-top: 16px; display: flex; align-items: center; padding: 0 8px 0 14px; gap: 7px; background: var(--inner-card); }
+.search-box input { flex: 1; border: 0; outline: 0; font-size: 12px; background: transparent; }
+.search-box button { height: 32px; border: 0; border-radius: 999px; background: var(--grad); color: #0e241f; font-size: 11px; font-weight: 700; padding: 0 12px; }
+.search-box button:disabled { opacity: 0.55; }
+.locate-button { width: 100%; height: 42px; margin-top: 10px; }
+
+.place-results { list-style: none; padding: 0; margin: 10px 0 0; max-height: 210px; overflow: auto; border: 1px solid var(--inner-border); border-radius: 16px; }
+.place-results button { width: 100%; border: 0; border-bottom: 1px solid var(--inner-border); background: transparent; padding: 10px 12px; display: flex; align-items: center; gap: 8px; text-align: left; }
+.place-results button:hover { background: rgba(255, 255, 255, 0.08); }
+.place-results li:last-child button { border-bottom: 0; }
+.place-results strong { display: block; font-size: 12px; }
+.place-results small { display: block; font-size: 9px; color: var(--muted); margin-top: 2px; }
+.place-results svg:last-child { margin-left: auto; color: var(--muted); }
+
+.location-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.location-actions .locate-button { width: auto; flex: 1; margin-top: 10px; }
+.location-actions .text-link { padding-top: 12px; }
+
+.manual-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; border-top: 1px solid var(--inner-border); padding-top: 10px; margin-top: 8px; }
+.manual-form label { font-size: 10px; color: var(--muted); }
+.manual-form input { width: 100%; height: 36px; border: 1px solid var(--inner-border); border-radius: 12px; margin-top: 4px; padding: 0 8px; background: var(--card-elevated); }
+.manual-form button { grid-column: 1 / -1; justify-content: center; }
+
+.recent-cities { margin-top: 16px; }
+.recent-cities > small { font-size: 8px; color: var(--muted); }
+.recent-cities button { width: 100%; height: 42px; border: 0; border-bottom: 1px solid var(--inner-border); background: transparent; display: flex; align-items: center; gap: 8px; font-size: 12px; text-align: left; }
+.recent-cities button svg:last-child { margin-left: auto; }
+
+.profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
+.profile-grid label, .form-grid label { font-size: 10px; color: var(--muted); }
+.profile-grid input, .profile-grid select, .profile-form input, .profile-form select, .settings-card input, .settings-card select {
+  width: 100%; height: 40px; border: 1px solid var(--inner-border); border-radius: 14px; margin-top: 5px; padding: 0 10px; background: var(--card-elevated);
+}
+.profile-form fieldset { border: 0; border-radius: 20px; background: var(--inner-card); padding: 16px; margin: 12px 0; }
+.profile-form legend { font-size: 15px; font-weight: 600; padding: 0 6px; margin-bottom: 10px; }
+.form-grid, .checkbox-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.toggle-label { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between !important; gap: 8px; font-size: 10px; color: var(--muted-strong); border: 1px solid var(--inner-border); background: var(--inner-card); border-radius: 14px; min-height: 48px; padding: 9px 12px; }
+.toggle-label input { width: 17px !important; height: 17px; margin: 0; accent-color: var(--m2); }
+.toggle-label.standalone { margin-top: 12px; }
+.primary-button.full-width { width: 100%; margin-top: 12px; }
+.profile-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.profile-actions .primary-button { height: 38px; }
+
+@media (max-width: 1050px) { .onboarding-progress { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .modal-backdrop { padding: 64px 12px; justify-content: center; }
+  .modal, dialog.modal, dialog.onboarding-modal { inset: 64px 12px auto 12px; width: auto; max-height: calc(100vh - 76px); transform: none; }
+  .profile-grid, .form-grid, .checkbox-grid, .onboarding-summary, .manual-form { grid-template-columns: 1fr; }
+  .onboarding-actions { align-items: flex-start; flex-direction: column; }
+  .onboarding-actions > div { width: 100%; justify-content: flex-end; }
+  .location-actions .locate-button { width: 100%; flex: auto; }
+  .profile-actions { align-items: stretch; }
+  .profile-actions > * { flex: 1; }
+}
