@@ -1,0 +1,188 @@
+import { Link } from 'react-router-dom'
+import { ArrowRight } from 'lucide-react'
+import { useApp } from '../context/AppContext'
+import { AqiBadge } from '../components/AqiBadge'
+import { AqiGauge } from '../components/AqiGauge'
+import { HourlyPeakCharts } from '../components/HourlyPeakCharts'
+import { KeyReadings } from '../components/KeyReadings'
+import { PageHeading } from '../components/PageHeading'
+import { RefreshButton } from '../components/RefreshButton'
+import { OfficialCard, ProvenanceNote } from '../components/DataProvenance'
+import { CATEGORY_SUMMARY } from '../constants/aqi'
+import { categoryBand, dominantPollutant, formatPollutantValue } from '../utils/aqi'
+import { formatObservedAt } from '../utils/date'
+
+export default function AirQuality() {
+  const { air, location, refresh, planner } = useApp()
+
+  const assessment = air.data?.model.assessment
+  const dominant = assessment ? dominantPollutant(assessment) : null
+  const band = categoryBand(assessment?.category)
+
+  return (
+    <div className="page">
+      <PageHeading
+        eyebrow="DATA & PROVENANCE"
+        title="Air quality"
+        description={`Model estimates and official observations for ${location.city}, shown separately.`}
+        action={<RefreshButton onClick={refresh} refreshing={air.refreshing} />}
+      />
+
+      {!air.data && air.loading && <p className="loading-copy" role="status">Retrieving provider data…</p>}
+      {!air.data && !air.loading && (
+        <div className="empty-state" role="alert">
+          <h2>Air-quality data is unavailable</h2>
+          <p>{air.error ?? 'The provider did not return usable data.'} No estimate is substituted.</p>
+          <button type="button" className="primary-button" onClick={refresh}>Try again</button>
+        </div>
+      )}
+
+      {air.data && assessment && (
+        <>
+          <section className={`air-summary band-${band}`} aria-labelledby="air-summary-heading">
+            <div className="air-summary-copy">
+              <p className="eyebrow">WHAT THIS MEANS TODAY</p>
+              <h2 id="air-summary-heading">
+                {assessment.aqi === null
+                  ? 'No overall index can be computed from the current model coverage'
+                  : assessment.category
+                    ? CATEGORY_SUMMARY[assessment.category]
+                    : 'Estimated index available; category unavailable'}
+              </h2>
+              <KeyReadings
+                label="Key readings"
+                items={[
+                  { label: 'Estimated AQI', value: assessment.aqi ?? 'Unavailable' },
+                  { label: 'Category', value: assessment.category ?? 'Insufficient coverage' },
+                  {
+                    label: 'Dominant pollutant',
+                    value: dominant
+                      ? `${dominant.label} · ${formatPollutantValue(dominant.value, dominant.key)} ${dominant.unit}`
+                      : 'Unavailable',
+                  },
+                  {
+                    label: 'Cleaner window',
+                    value: planner.bestWindow
+                      ? `${planner.bestWindow.start}–${planner.bestWindow.end}`
+                      : 'Unavailable',
+                  },
+                ]}
+              />
+              <p className="data-note">
+                Estimated CPCB-style index computed from Open-Meteo CAMS model fields. It is not an official CPCB
+                station AQI, and the official card further down stays separate.
+              </p>
+            </div>
+          </section>
+
+          <ProvenanceNote
+            provider={air.data.model.provider}
+            model={air.data.model.model}
+            fetchedAt={air.data.model.fetchedAt}
+            stale={air.isStale}
+            averagingNote={air.data.model.averagingNote}
+          />
+
+          <div className="air-layout">
+            <section className="aqi-card large" aria-labelledby="model-aqi-heading">
+              <div className="card-heading">
+                <div>
+                  <small>ESTIMATED CPCB-STYLE MODEL AQI</small>
+                  <h2 id="model-aqi-heading">{location.city}</h2>
+                </div>
+                <AqiBadge aqi={assessment.aqi} category={assessment.category} />
+              </div>
+              <div className="aqi-main">
+                <div>
+                  <strong>{assessment.aqi ?? '—'}</strong>
+                  <span>{assessment.aqi === null ? 'No overall index' : 'Estimated index'}</span>
+                </div>
+                <AqiGauge aqi={assessment.aqi} />
+              </div>
+              <p className="data-time">
+                Provider update: {formatObservedAt(air.data.model.fetchedAt)} ·{' '}
+                {assessment.validPollutants}/{assessment.pollutants.length} pollutants valid
+              </p>
+              {assessment.status === 'insufficient-coverage' && (
+                <p className="coverage-note" role="note">{assessment.reason}</p>
+              )}
+              {assessment.beyondScale && (
+                <p className="coverage-note" role="note">
+                  At least one concentration is beyond the published CPCB sub-index scale and is capped at 500.
+                </p>
+              )}
+              <p className="data-note">
+                This is a model-derived estimate using CPCB breakpoints and the maximum valid sub-index. It is not an
+                official CPCB AQI: provider values are instantaneous model fields, not official 24-hour/8-hour
+                averages, and no station observation is implied.
+              </p>
+            </section>
+
+            <section className="pollutants-card" aria-labelledby="pollutant-heading">
+              <div className="card-heading">
+                <div>
+                  <small>MODEL CONCENTRATIONS</small>
+                  <h2 id="pollutant-heading">Pollutants &amp; sub-indices</h2>
+                </div>
+              </div>
+              <div className="pollutant-table-wrap">
+                <table className="pollutant-table">
+                  <caption className="sr-only">Model pollutant concentrations, CPCB sub-indices and averaging periods</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Pollutant</th>
+                      <th scope="col">Value</th>
+                      <th scope="col">Sub-index</th>
+                      <th scope="col">CPCB averaging period</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {assessment.pollutants.map(pollutant => (
+                      <tr key={pollutant.key}>
+                        <th scope="row">{pollutant.label}</th>
+                        <td>
+                          {formatPollutantValue(pollutant.value, pollutant.key)} {pollutant.value !== null && pollutant.unit}
+                        </td>
+                        <td>{pollutant.subIndex ?? 'Unavailable'}</td>
+                        <td>{pollutant.averagingPeriod}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <div className="air-layout secondary">
+            <OfficialCard official={air.data.official} />
+            <section className="forecast-summary" aria-labelledby="window-heading">
+              <div className="card-heading">
+                <div>
+                  <small>FORECAST WINDOWS</small>
+                  <h2 id="window-heading">When conditions are relatively better</h2>
+                </div>
+              </div>
+              <dl>
+                <div>
+                  <dt>Relatively cleaner</dt>
+                  <dd>{planner.bestWindow ? `${planner.bestWindow.start}–${planner.bestWindow.end} · estimated AQI ${planner.bestWindow.averageAqi ?? 'unavailable'}` : 'Unavailable'}</dd>
+                </div>
+                <div>
+                  <dt>Higher pollution</dt>
+                  <dd>{planner.worstWindow ? `${planner.worstWindow.start}–${planner.worstWindow.end} · estimated AQI ${planner.worstWindow.averageAqi ?? 'unavailable'}` : 'Unavailable'}</dd>
+                </div>
+              </dl>
+              <p className="data-note">
+                Windows use the next 24 hourly model values. They are not a claim that every morning or evening is
+                cleaner; actual conditions can change.
+              </p>
+              <Link className="text-link" to="/planner">Build the daily plan <ArrowRight size={15} aria-hidden="true" /></Link>
+            </section>
+          </div>
+
+          <HourlyPeakCharts hourly={air.data.model.hourly} showTable />
+        </>
+      )}
+    </div>
+  )
+}
