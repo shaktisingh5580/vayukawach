@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ArrowRight, Bot, Send, Sparkles } from 'lucide-react'
 import { useApp } from '../context/AppContext'
@@ -48,6 +48,12 @@ export default function AIAdvisor() {
   ])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
+  const messagesRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const el = messagesRef.current
+    if (el) el.scrollTop = el.scrollHeight
+  }, [messages, loading])
   const assessment = air.data?.model.assessment
   const pm25 = pollutantValue(assessment?.pollutants, 'pm25')
   const suggestions = suggestionsFor(assessment?.category ?? null, profile)
@@ -114,7 +120,7 @@ export default function AIAdvisor() {
         </aside>
 
         <section className="conversation" aria-label="Conversation with VayuKawach">
-          <div className="messages" aria-live="polite">
+          <div className="messages" ref={messagesRef} aria-live="polite">
             {messages.map((message, index) => (
               <div className={`message ${message.role}`} key={`${message.role}-${index}`}>
                 {message.role === 'assistant' && <div className="bot-avatar"><Bot size={16} aria-hidden="true" /></div>}
