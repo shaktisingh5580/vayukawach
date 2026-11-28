@@ -18,9 +18,9 @@
 
 **📦 Repository:** [github.com/shaktisingh5580/vayukawach](https://github.com/shaktisingh5580/vayukawach)
 
-![Live Demo](https://img.shields.io/badge/Live_Demo-Deployment_URL_Pending-64748b?style=for-the-badge)
+[![Live Demo](https://img.shields.io/badge/🌐_Live_Demo-vayukawach.vercel.app-10b981?style=for-the-badge)](https://vayukawach.vercel.app/)
 
-> **Deployment Link:** _Pending — deployment URL will be added here once published._
+**🚀 Live App:** [vayukawach.vercel.app](https://vayukawach.vercel.app/)
 
 </div>
 
