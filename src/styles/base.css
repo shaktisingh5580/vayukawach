@@ -1,6 +1,30 @@
 /* Global reset, spatial ambient canvas (no video/image), accessibility, and keyframes */
 * {
   box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(126, 232, 208, 0.28) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(126, 232, 208, 0.42);
+  border: 2px solid transparent;
+  background-clip: content-box;
 }
 
 body {
