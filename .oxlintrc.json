@@ -4,6 +4,9 @@
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    "react/no-array-index-key": "error",
+    "react/no-object-type-as-default-prop": "error",
+    "eslint/no-shadow": "error",
     "jsx-a11y/alt-text": "error",
     "jsx-a11y/aria-props": "error",
     "jsx-a11y/aria-role": "error",

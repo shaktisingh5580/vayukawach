@@ -12,10 +12,12 @@ import {
   hslOf, inverseEase, PLOT_X0, PLOT_X1, T_DRAW, T_DRAW0, T_MORPH, T_REST, type Curve,
 } from "./peak-chart-math"
 
+const DEFAULT_PERIODS: readonly string[] = ["Weekly", "Monthly", "Yearly"]
+
 export interface PeakChartProps {
   data?: number[]; labels?: string[]; value?: number; valueSuffix?: string; decimals?: number
   title?: string; caption?: string; updatedText?: string; trend?: "up" | "down" | "none"
-  periods?: string[]; period?: string; defaultPeriod?: string; onPeriodChange?: (period: string) => void
+  periods?: readonly string[]; period?: string; defaultPeriod?: string; onPeriodChange?: (period: string) => void
   accent?: string; width?: number; loop?: number; backdrop?: boolean
   formatValue?: (value: number) => string; font?: string; className?: string; style?: React.CSSProperties
 }
@@ -23,7 +25,7 @@ export interface PeakChartProps {
 export function PeakChart({
   data, labels, value = 400, valueSuffix = "%", decimals = 0,
   title = "Conversion rate", caption = "Increase vs last month", updatedText = "Data updated 2h ago",
-  trend = "up", periods = ["Weekly", "Monthly", "Yearly"], period, defaultPeriod = "Monthly",
+  trend = "up", periods = DEFAULT_PERIODS, period, defaultPeriod = "Monthly",
   onPeriodChange, accent = BASE_ACCENT, width = 420, loop = 0, backdrop = false, formatValue,
   font = 'Manrope, Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
   className, style,
@@ -138,9 +140,9 @@ export function PeakChart({
   React.useEffect(() => {
     if (!open) return
     const down = (e: PointerEvent) => { if (!menuRef.current?.contains(e.target as Node) && !pillRef.current?.contains(e.target as Node)) setOpen(false) }
-    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); pillRef.current?.focus() } }
-    window.addEventListener("pointerdown", down); window.addEventListener("keydown", key)
-    return () => { window.removeEventListener("pointerdown", down); window.removeEventListener("keydown", key) }
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); pillRef.current?.focus() } }
+    window.addEventListener("pointerdown", down); window.addEventListener("keydown", onKey)
+    return () => { window.removeEventListener("pointerdown", down); window.removeEventListener("keydown", onKey) }
   }, [open])
 
   const choose = (p: string) => { setOpen(false); if (p !== current) { if (period === undefined) setInnerPeriod(p); onPeriodChange?.(p) } }

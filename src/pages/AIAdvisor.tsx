@@ -37,10 +37,16 @@ function suggestionsFor(category: string | null, profile: Profile): string[] {
   return [...new Set(questions)].slice(0, 5)
 }
 
+interface AdvisorMessage extends ChatMessage {
+  id: string
+}
+
 export default function AIAdvisor() {
   const { air, planner, profile, location } = useApp()
-  const [messages, setMessages] = useState<ChatMessage[]>([
+  const nextMessageId = useRef(1)
+  const [messages, setMessages] = useState<AdvisorMessage[]>([
     {
+      id: 'intro-0',
       role: 'assistant',
       text: 'I can help with today’s pollution, commute choices, indoor air and family precautions. I use the current model data and your saved preferences. I will say when data is unavailable.',
       // The opening message is static server-independent copy, but it is still
@@ -56,7 +62,7 @@ export default function AIAdvisor() {
 
   useEffect(() => {
     const el = messagesRef.current
-    if (el) el.scrollTop = el.scrollHeight
+    if (el && (messages.length > 0 || loading)) el.scrollTop = el.scrollHeight
   }, [messages, loading])
   const assessment = air.data?.model.assessment
   const pm25 = pollutantValue(assessment?.pollutants, 'pm25')
@@ -67,7 +73,8 @@ export default function AIAdvisor() {
     const question = (preset ?? input).trim()
     if (!question || loading) return
     setInput('')
-    setMessages(previous => [...previous, { role: 'user', text: question }])
+    const userId = `msg-${nextMessageId.current++}`
+    setMessages(previous => [...previous, { id: userId, role: 'user', text: question }])
     setLoading(true)
     const answer = await askVayu({
       message: question,
@@ -81,9 +88,10 @@ export default function AIAdvisor() {
         profile,
       },
     })
+    const replyId = `msg-${nextMessageId.current++}`
     setMessages(previous => [
       ...previous,
-      { role: 'assistant', text: answer.answer, sources: answer.sources, source: answer.source },
+      { id: replyId, role: 'assistant', text: answer.answer, sources: answer.sources, source: answer.source },
     ])
     setLoading(false)
   }
@@ -125,8 +133,8 @@ export default function AIAdvisor() {
 
         <section className="conversation" aria-label="Conversation with VayuKawach">
           <div className="messages" ref={messagesRef} aria-label="Chat messages" aria-live="polite">
-            {messages.map((message, index) => (
-              <div className={`message ${message.role}`} key={`${message.role}-${index}`}>
+            {messages.map(message => (
+              <div className={`message ${message.role}`} key={message.id}>
                 {message.role === 'assistant' && <div className="bot-avatar"><Bot size={16} aria-hidden="true" /></div>}
                 <div className="message-body">
                   <p>{message.text}</p>
