@@ -12,7 +12,8 @@ import type {
   Recommendation,
   RecommendationCategory,
 } from '../types'
-import { buildCoreRecommendations, buildHomeAndGroupRecommendations, PLAN_SOURCES, type PollutionState } from './plannerBuilders'
+import { buildCoreRecommendations, buildHomeAndGroupRecommendations, PLAN_SOURCES } from './plannerBuilders'
+import { guidanceRisk } from '../domain/airRisk'
 import { beneficiariesFor, describeContext, findBestWorstWindows } from './plannerWindows'
 
 export { findBestWorstWindows }
@@ -32,16 +33,7 @@ export function buildPlanner(input: PlanInput): PlannerResult {
   const context = describeContext(assessment, best, worst)
   const aqi = assessment.aqi
   const category = assessment.category
-  const pollutionState: PollutionState =
-    aqi === null
-      ? 'unavailable'
-      : aqi > 300
-        ? 'very_high'
-        : aqi > 200
-          ? 'severe'
-          : aqi > 100
-            ? 'elevated'
-            : 'low'
+  const pollutionState = guidanceRisk(aqi, best?.averageAqi ?? null)
 
   const ctx = {
     profile,

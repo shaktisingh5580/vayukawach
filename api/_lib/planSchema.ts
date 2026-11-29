@@ -5,7 +5,8 @@
 import { z } from 'zod'
 import { Type } from '@google/genai'
 import { AQI_CATEGORY_RANGES, BUDGET_BANDS, COMMUTE_MODES } from '../../src/constants/aqi.js'
-import { SOURCE_METADATA } from '../../src/constants/sources.js'
+import { sectionTitles } from '../../src/contracts/ai.js'
+export { briefSchema, planResponseSchema } from '../../src/contracts/ai.js'
 
 const citySchema = z.string().trim().min(1).max(80)
   .regex(/^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} .,'()-]*$/u)
@@ -38,11 +39,6 @@ export const planRequestSchema = z.object({
   }).strict().refine(profile => profile.adults + profile.children + profile.elderly <= 40),
 }).strict()
 
-export const sectionTitles = [
-  'Morning routine', 'Commute', 'Outdoor activity', 'Indoor environment',
-  'School and children', 'Elderly precautions', 'Evening routine', 'Night-time environment',
-] as const
-
 export const geminiBriefSchema = {
   type: Type.OBJECT,
   properties: {
@@ -63,26 +59,6 @@ export const geminiBriefSchema = {
 } as const
 
 export const allowedTitleList = sectionTitles.map(title => `"${title}"`).join(', ')
-
-export const briefSchema = z.object({
-  greeting: z.string().max(600).optional(),
-  sections: z.array(z.object({
-    title: z.enum(sectionTitles),
-    guidance: z.string().trim().min(10).max(600),
-  }).strict()).min(1).max(6).refine(
-    items => new Set(items.map(item => item.title)).size === items.length,
-    'Duplicate section titles are not allowed',
-  ),
-}).strict()
-
-const sourceIds = Object.keys(SOURCE_METADATA) as [keyof typeof SOURCE_METADATA, ...(keyof typeof SOURCE_METADATA)[]]
-export const planResponseSchema = z.object({
-  source: z.enum(['gemini', 'unavailable']),
-  greeting: z.string().max(160).nullable(),
-  sections: z.array(z.object({ title: z.enum(sectionTitles), guidance: z.string() }).strict()).max(6),
-  sources: z.array(z.enum(sourceIds)).max(5),
-  reason: z.string().max(300).nullable(),
-}).strict()
 
 export type PlanBody = z.infer<typeof planRequestSchema>
 

@@ -36,6 +36,7 @@ describe('plan client', () => {
             greeting: 'A short brief for today.',
             sections: [{ title: 'Commute', guidance: 'Use the cleaner forecast window and avoid busy roads.' }],
             sources: ['OPEN_METEO_MODEL'],
+            reason: null,
           }),
           { status: 200 },
         ),

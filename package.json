@@ -7,13 +7,14 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
-    "lint": "oxlint",
+    "lint": "oxlint --deny-warnings",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "smoke": "node scripts/smoke-api.mjs",
-    "check:providers": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-providers.ps1"
+    "check:providers": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-providers.ps1",
+    "lint:quality": "oxlint --deny-warnings -D complexity -D no-nested-ternary --ignore-pattern '**/*.test.*' src/domain src/contracts src/services/plannerAdvice.ts src/services/plannerBuilders.ts src/services/recommendationService.ts src/services/http.ts src/services/chatService.ts src/services/planService.ts src/pages/DailyPlanner.tsx src/components/planner/AiBriefPanel.tsx"
   },
   "dependencies": {
     "@fontsource/instrument-serif": "^5.3.0",

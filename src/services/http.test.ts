@@ -48,6 +48,22 @@ describe('fetchJson', () => {
     await expect(fetchJson('https://example.test', { timeoutMs: 10, retries: 0 })).rejects.toThrow('timed out')
   })
 
+  it('does not send an already cancelled request', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    const controller = new AbortController()
+    controller.abort()
+    await expect(fetchJson('https://example.test', { signal: controller.signal })).rejects.toThrow()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('never automatically retries POST requests', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(response('{}', 503))
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(fetchJson('https://example.test', { method: 'POST', retries: 3 })).rejects.toBeInstanceOf(HttpError)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
   it('retries a server error and then succeeds', async () => {
     const fetchMock = vi
       .fn()

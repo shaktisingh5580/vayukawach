@@ -10,7 +10,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](tsconfig.json)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](package.json)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](src/index.css)
-[![Tests](https://img.shields.io/badge/tests-309_passing-10b981?style=for-the-badge)](#testing--verification)
+[![Tests](https://img.shields.io/badge/tests-331_passing-10b981?style=for-the-badge)](#testing--verification)
 
 [![Stars](https://img.shields.io/github/stars/shaktisingh5580/vayukawach?style=social)](https://github.com/shaktisingh5580/vayukawach/stargazers)
 [![Forks](https://img.shields.io/github/forks/shaktisingh5580/vayukawach?style=social)](https://github.com/shaktisingh5580/vayukawach/network/members)
@@ -216,11 +216,12 @@ vayukawach/
 
 ## 🧪 Testing & Verification
 
-Every non-test `.ts` and `.tsx` file has a co-located unit/integration test suite, with zero files over 200 lines in `src/` or `api/`.
+Unit and integration tests cover core domain logic, services, components, pages and API handlers. Strict lint checks also guard the refactored service and planner modules.
 
 ```bash
 npm run typecheck       # tsc -b (app + node + api projects)
-npm run lint            # oxlint (react, typescript, oxc, jsx-a11y, no-eval)
+npm run lint            # oxlint (warnings fail)
+npm run lint:quality    # strict complexity and nested-ternary checks in refactored modules
 npm run test:coverage   # Vitest + v8 coverage thresholds
 npm run build           # Production Vite bundle check
 npm run check:providers # Probe Gemini + data.gov.in directly with .env keys
@@ -231,9 +232,9 @@ npm run check:providers # Probe Gemini + data.gov.in directly with .env keys
 | Check | Result |
 | --- | --- |
 | `npm run typecheck` | **PASS** (`tsc -b`, 0 errors) |
-| `npm run lint` | **PASS** (`oxlint`, 0 warnings, 0 errors across 172 files / 153 rules) |
-| `npm run test:coverage` | **PASS** (**80 test files**, **309 tests passed** baseline; 81 files / 316 tests after adding regression & component suites) |
-| `v8` Coverage (`vitest.config.ts` scope) | **89.48% Statements** · **84.81% Branches** · **81.62% Functions** · **91.21% Lines** (thresholds: 80/70/75/82) |
+| `npm run lint` | **PASS** (zero standard lint warnings or errors) |
+| `npm run test:coverage` | **PASS** (**82 test files**, **331 tests passed**) |
+| `v8` Coverage (`vitest.config.ts` scope) | **88.84% Statements** · **78.77% Branches** · **84.38% Functions** · **92.46% Lines** (thresholds: 80/70/75/82) |
 | `npm run build` | **PASS** (`vite build` production bundle) |
 | Playwright E2E (`e2e/app.spec.ts`) | Integrated into `.github/workflows/ci.yml` with `@axe-core/playwright` |
 
@@ -275,3 +276,5 @@ npm run check:providers # Probe Gemini + data.gov.in directly with .env keys
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:08101a,50:0f3d3e,100:3cc4b4&height=120&section=footer" />
 
 </div>
+
+See [maintainability notes](docs/CODE_QUALITY_REPORT.md) for the expanded coverage scope and remaining quality work.

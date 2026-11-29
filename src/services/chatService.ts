@@ -2,8 +2,8 @@
  * Client adapter for POST /api/chat with automatic deterministic fallback.
  * Sends bounded context snapshots and handles network or timeout failures cleanly.
  */
-import { z } from 'zod'
-import { SOURCE_METADATA } from '../constants/sources'
+import { chatResponseSchema } from '../contracts/ai'
+import { fetchJson } from './http'
 import type { ChatAnswer } from '../types'
 import { fallbackChatAnswer, type ChatContext } from './chatFallback'
 
@@ -15,19 +15,12 @@ export interface ChatRequest {
   context: ChatContext
 }
 
-const sourceIds = Object.keys(SOURCE_METADATA) as [keyof typeof SOURCE_METADATA, ...(keyof typeof SOURCE_METADATA)[]]
-const chatResponseSchema = z.object({
-  source: z.enum(['gemini', 'fallback']),
-  answer: z.string().min(1).max(1800),
-  sources: z.array(z.enum(sourceIds)).max(5).default([]),
-}).strict()
-
 export async function askVayu(request: ChatRequest): Promise<ChatAnswer> {
   try {
-    const response = await fetch('/api/chat', {
+    const raw = await fetchJson('/api/chat', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
+      timeoutMs: 30_000,
+      body: {
         message: request.message.slice(0, 800),
         location: {
           city: request.context.city,
@@ -51,11 +44,9 @@ export async function askVayu(request: ChatRequest): Promise<ChatAnswer> {
           bestWindow: request.context.bestWindow,
           worstWindow: request.context.worstWindow,
         },
-      }),
+      },
     })
 
-    if (!response.ok) throw new Error(`Assistant unavailable (${response.status})`)
-    const raw: unknown = await response.json()
     const parsed = chatResponseSchema.safeParse(raw)
     if (!parsed.success) throw new Error('Assistant returned an unexpected response')
     if (parsed.data.source === 'fallback') {

@@ -5,7 +5,7 @@
 import { z } from 'zod'
 import { GoogleGenAI } from '@google/genai'
 import { AQI_CATEGORY_RANGES, BUDGET_BANDS, COMMUTE_MODES } from '../src/constants/aqi.js'
-import { SOURCE_METADATA } from '../src/constants/sources.js'
+import { chatResponseSchema as responseSchema } from '../src/contracts/ai.js'
 import { classifyChatIntent, fallbackChatAnswer, type ChatContext } from '../src/services/chatFallback.js'
 import { withVercelRuntime } from './_lib/adapter.js'
 import { callGemini } from './_lib/gemini.js'
@@ -42,12 +42,6 @@ const requestSchema = z.object({
   }).strict().optional(),
 }).strict()
 
-const sourceIds = Object.keys(SOURCE_METADATA) as [keyof typeof SOURCE_METADATA, ...(keyof typeof SOURCE_METADATA)[]]
-const responseSchema = z.object({
-  source: z.enum(['gemini', 'fallback']),
-  answer: z.string().min(1).max(1800),
-  sources: z.array(z.enum(sourceIds)).max(5),
-}).strict()
 type ChatBody = z.infer<typeof requestSchema>
 
 function chatContext(body: ChatBody): ChatContext {

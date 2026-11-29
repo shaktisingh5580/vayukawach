@@ -10,11 +10,11 @@ npm run test:watch     # watch mode
 npm run test:coverage  # v8 coverage, thresholds enforced
 ```
 
-Latest verified baseline (2026-11-27, prior to adding 7 new regression/component tests bringing the suite to 81 files / 316 tests):
+Latest verified local run:
 
 ```
-Test Files  80 passed (80)
-Tests      309 passed (309)
+Test Files  82 passed (82)
+Tests      331 passed (331)
 ```
 
 ---
@@ -33,16 +33,16 @@ Tests      309 passed (309)
 
 ## 3. Coverage
 
-Measured 2026-11-27 over `src/utils`, `src/services`, `src/constants`, `src/context`, `src/components`, and `api` (matching `vitest.config.ts`):
+Measured over all production TypeScript and TSX in src and api, including pages, hooks and canvas helpers:
 
 | Metric | Result | Enforced Threshold |
 | --- | --- | --- |
-| Statements | 89.48% | 80% |
-| Branches | 84.81% | 70% |
-| Functions | 81.62% | 75% |
-| Lines | 91.21% | 82% |
+| Statements | 88.84% | 80% |
+| Branches | 78.77% | 70% |
+| Functions | 84.38% | 75% |
+| Lines | 92.46% | 82% |
 
-Thresholds are enforced in `vitest.config.ts` across utilities, services, constants, context, components, and API handlers (excluding `src/pages/*`, `src/hooks/*`, and Canvas 2D draw helpers covered by unit/E2E suites). `coverage/` is generated and should not be committed.
+Thresholds are enforced in `vitest.config.ts` across production TypeScript sources; tests, declarations and test infrastructure are excluded. `coverage/` is generated and should not be committed.
 
 ---
 

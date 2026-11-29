@@ -10,15 +10,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html', 'json-summary'],
-      include: [
-        'src/utils/**/*.ts',
-        'src/services/**/*.ts',
-        'src/constants/**/*.ts',
-        'src/context/**/*.tsx',
-        'src/components/**/*.{ts,tsx}',
-        'api/**/*.ts',
-      ],
-      exclude: ['**/*.test.*', 'src/test/**', 'src/components/ui/peak-chart*.ts*'],
+      include: ['src/**/*.{ts,tsx}', 'api/**/*.ts'],
+      exclude: ['**/*.test.*', '**/*.spec.*', 'src/test/**', '**/*.d.ts'],
       thresholds: {
         statements: 80,
         branches: 70,

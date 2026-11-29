@@ -153,7 +153,7 @@ describe('personalized planner', () => {
     })
     expect(freeBudget.recommendations.find(item => item.id === 'filtration')?.action).toContain('Prioritise source control')
     expect(freeBudget.recommendations.find(item => item.id === 'commute-lower-exposure')?.action).toContain('Keep the carpool full')
-    expect(freeBudget.recommendations.find(item => item.id === 'morning-windows')?.suggestedTime).toBe('Until the next cleaner window')
+    expect(freeBudget.recommendations.find(item => item.id === 'morning-windows')?.suggestedTime).toBe('Once a valid reading loads')
 
     const premiumWalking = buildPlanner({
       assessment,
@@ -201,6 +201,13 @@ describe('personalized planner', () => {
     expect(plan.recommendations.find(item => item.id === 'elderly-precautions')?.action).toContain('Live AQI is unavailable')
     expect(plan.recommendations.find(item => item.id === 'evening-ventilation')?.action).toContain('Live AQI is unavailable')
     expect(plan.recommendations.find(item => item.id === 'outdoor-worker')?.action).toContain('Live AQI is unavailable')
+  })
+
+  it('does not treat a severe forecast window as safe even if the current reading is low', () => {
+    const clean = assessAqi({ ...baseValues, pm25: 15, pm10: 20, no2: 10 })
+    const plan = buildPlanner({ assessment: clean, hourly: hourly([420, 440]), profile: DEFAULT_PROFILE })
+    expect(plan.recommendations.find(item => item.id === 'morning-windows')?.action).toContain('Keep windows closed')
+    expect(plan.recommendations.find(item => item.id === 'outdoor-activity')?.action).toContain('Avoid strenuous outdoor exercise')
   })
 
   it('provides a deterministic fallback brief with no AI claim', () => {

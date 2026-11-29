@@ -2,21 +2,10 @@
  * Client adapter for POST /api/plan optional Gemini daily brief generation.
  * Returns structured sections or a clean unavailable state without blocking the plan.
  */
-import { z } from 'zod'
+import { planResponseSchema } from '../contracts/ai'
+import { fetchJson } from './http'
 import type { AiBrief, PlannerResult, Profile } from '../types'
 import type { ChatContext } from './chatService'
-import { SOURCE_METADATA, type SourceId } from '../constants/sources'
-
-const briefSchema = z.object({
-  source: z.enum(['gemini', 'unavailable']),
-  greeting: z.string().max(200).nullable().optional(),
-  sections: z
-    .array(z.object({ title: z.string().min(1).max(80), guidance: z.string().min(10).max(700) }))
-    .max(8)
-    .default([]),
-  sources: z.array(z.enum(Object.keys(SOURCE_METADATA) as [SourceId, ...SourceId[]])).max(5).default([]),
-  reason: z.string().max(300).nullable().optional(),
-})
 
 export interface PlanRequest {
   context: ChatContext
@@ -24,7 +13,7 @@ export interface PlanRequest {
   planner: PlannerResult
 }
 
-export async function requestAiBrief(request: PlanRequest): Promise<AiBrief> {
+export async function requestAiBrief(request: PlanRequest, signal?: AbortSignal): Promise<AiBrief> {
   const unavailable = (reason: string): AiBrief => ({
     source: 'unavailable',
     greeting: null,
@@ -34,10 +23,11 @@ export async function requestAiBrief(request: PlanRequest): Promise<AiBrief> {
   })
 
   try {
-    const response = await fetch('/api/plan', {
+    const raw = await fetchJson('/api/plan', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
+      timeoutMs: 30_000,
+      signal,
+      body: {
         location: {
           city: request.context.city,
           aqi: request.context.aqi,
@@ -59,12 +49,10 @@ export async function requestAiBrief(request: PlanRequest): Promise<AiBrief> {
           hasPurifier: request.profile.hasPurifier,
           roomAreaSqFt: request.profile.roomAreaSqFt,
         },
-      }),
+      },
     })
 
-    if (!response.ok) throw new Error(`Plan service unavailable (${response.status})`)
-    const raw: unknown = await response.json()
-    const parsed = briefSchema.safeParse(raw)
+    const parsed = planResponseSchema.safeParse(raw)
     if (!parsed.success) throw new Error('Plan service returned an unexpected response')
     const data = parsed.data
     if (data.source === 'unavailable' || data.sections.length === 0) {
