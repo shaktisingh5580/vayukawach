@@ -231,11 +231,11 @@ npm run check:providers # Probe Gemini + data.gov.in directly with .env keys
 | Check | Result |
 | --- | --- |
 | `npm run typecheck` | **PASS** (`tsc -b`, 0 errors) |
-| `npm run lint` | **PASS** (`oxlint`, 0 warnings, 0 errors across 170 files / 150 rules) |
-| `npm run test:coverage` | **PASS** (**80 test files**, **309 tests passed**) |
-| `v8` Coverage (All files) | **89.48% Statements** · **84.81% Branches** · **81.62% Functions** · **91.21% Lines** |
+| `npm run lint` | **PASS** (`oxlint`, 0 warnings, 0 errors across 172 files / 153 rules) |
+| `npm run test:coverage` | **PASS** (**80 test files**, **309 tests passed** baseline; 81 files / 316 tests after adding regression & component suites) |
+| `v8` Coverage (`vitest.config.ts` scope) | **89.48% Statements** · **84.81% Branches** · **81.62% Functions** · **91.21% Lines** (thresholds: 80/70/75/82) |
 | `npm run build` | **PASS** (`vite build` production bundle) |
-| Playwright E2E (`e2e/app.spec.ts`) | Configured with `@axe-core/playwright` (requires Playwright browser install to execute locally) |
+| Playwright E2E (`e2e/app.spec.ts`) | Integrated into `.github/workflows/ci.yml` with `@axe-core/playwright` |
 
 ---
 

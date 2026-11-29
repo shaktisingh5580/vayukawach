@@ -10,7 +10,7 @@ npm run test:watch     # watch mode
 npm run test:coverage  # v8 coverage, thresholds enforced
 ```
 
-Latest verified result (2026-11-27):
+Latest verified baseline (2026-11-27, prior to adding 7 new regression/component tests bringing the suite to 81 files / 316 tests):
 
 ```
 Test Files  80 passed (80)
@@ -33,41 +33,16 @@ Tests      309 passed (309)
 
 ## 3. Coverage
 
-Measured 2026-11-22 over `src/utils`, `src/services`, `src/constants` and `api`:
+Measured 2026-11-27 over `src/utils`, `src/services`, `src/constants`, `src/context`, `src/components`, and `api` (matching `vitest.config.ts`):
 
-| Metric | Result | Threshold |
+| Metric | Result | Enforced Threshold |
 | --- | --- | --- |
-| Statements | 95.15% | 90% |
-| Branches | 87.94% | 78% |
-| Functions | 97.79% | 92% |
-| Lines | 98.27% | 93% |
+| Statements | 89.48% | 80% |
+| Branches | 84.81% | 70% |
+| Functions | 81.62% | 75% |
+| Lines | 91.21% | 82% |
 
-Per-module highlights:
-
-| File | Statements | Branches |
-| --- | --- | --- |
-| `api/aqi.ts` | 88.43% | 77.46% |
-| `api/chat.ts` | 96.29% | 76.11% |
-| `api/plan.ts` | 92.04% | 86.00% |
-| `api/_lib/aiOutput.ts` | 97.05% | 90.90% |
-| `api/_lib/requestBody.ts` | 96.29% | 100% |
-| `api/_lib/rateLimit.ts` | 92.85% | 85.36% |
-| `src/services/aqiService.ts` | 92.50% | 76.59% |
-| `src/services/cache.ts` | 100% | 100% |
-| `src/services/recommendationService.ts` | 96.96% | 91.03% |
-| `src/services/geocodingService.ts` | 100% | 100% |
-| `src/services/http.ts` | 95.1% | 90.0% |
-| `src/services/officialService.ts` | 96.9% | 91.9% |
-| `src/utils/aqi.ts` | 92.42% | 91.78% |
-| `src/utils/impact.ts` | 98.4% | 98.2% |
-| `src/utils/share.ts` | 100% | 94.7% |
-| `src/constants/aqi.ts` | 100% | 100% |
-
-Thresholds are deliberately a little below the measured numbers so honest small refactors do not fail the
-build, while a real regression does. The gate covers logic modules, not page markup: page behaviour is covered
-by the integration test instead.
-
-`coverage/` is generated and should not be committed.
+Thresholds are enforced in `vitest.config.ts` across utilities, services, constants, context, components, and API handlers (excluding `src/pages/*`, `src/hooks/*`, and Canvas 2D draw helpers covered by unit/E2E suites). `coverage/` is generated and should not be committed.
 
 ---
 
