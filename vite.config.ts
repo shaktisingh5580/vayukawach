@@ -23,10 +23,14 @@ function localApiDevPlugin(mode: string): Plugin {
         const target = API_ROUTES[pathname]
         if (!target) return next()
         try {
-          const mod = await server.ssrLoadModule(target)
+          const mod = (await server.ssrLoadModule(target)) as {
+            default: (request: typeof req, response: typeof res) => Promise<void>
+          }
           await mod.default(req, res)
-        } catch (error) {
-          next(error)
+        } catch {
+          res.statusCode = 500
+          res.setHeader('Content-Type', 'application/json')
+          res.end(JSON.stringify({ error: 'Local API handler failed' }))
         }
       })
     },
