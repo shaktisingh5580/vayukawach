@@ -1,3 +1,7 @@
+/**
+ * Metadata registry for Open-Meteo, CPCB, WHO, and VayuKawach methodologies.
+ * Powers uniform provenance links and attribution across the UI.
+ */
 export const SOURCE_METADATA = {
   OPEN_METEO_MODEL: {
     name: 'Open-Meteo CAMS model',

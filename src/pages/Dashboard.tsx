@@ -1,3 +1,7 @@
+/**
+ * Home Overview dashboard combining priority actions, key moments, and PeakCharts.
+ * Leads with household-tailored guidance backed by transparent provenance.
+ */
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Bike, Check, Info, Leaf, Wind } from 'lucide-react'

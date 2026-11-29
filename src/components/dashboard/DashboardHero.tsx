@@ -1,3 +1,7 @@
+/**
+ * Dashboard hero banner displaying the primary daily action and live AQI status.
+ * Keeps the top-of-page focus on actionable guidance rather than raw telemetry alone.
+ */
 import { Link } from 'react-router-dom'
 import { ArrowRight, MapPin, ShieldCheck } from 'lucide-react'
 import { KeyReadings } from '../KeyReadings'

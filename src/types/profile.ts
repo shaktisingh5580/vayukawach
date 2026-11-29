@@ -1,3 +1,7 @@
+/**
+ * Domain types for household composition, routine preferences, and location state.
+ * Keeps onboarding, settings, and local storage contracts type-safe.
+ */
 import type {
   BUDGET_BANDS,
   COMMUTE_MODES,

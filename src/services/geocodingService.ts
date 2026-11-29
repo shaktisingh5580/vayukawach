@@ -1,3 +1,7 @@
+/**
+ * Open-Meteo Geocoding client for resolving city search queries to coordinates.
+ * Normalizes place names, regions, and countries for the location picker.
+ */
 import { z } from 'zod'
 import type { Place } from '../types'
 import { createCache } from './cache'

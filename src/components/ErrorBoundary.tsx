@@ -1,3 +1,7 @@
+/**
+ * Top-level React error boundary catching unexpected runtime render failures.
+ * Provides a clean recovery reload button instead of a blank screen.
+ */
 import { Component } from 'react'
 import type { ErrorInfo, ReactNode } from 'react'
 import { AlertTriangle } from 'lucide-react'

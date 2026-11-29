@@ -1,3 +1,7 @@
+/**
+ * GET /api/aqi serverless handler fetching official CPCB station observations.
+ * Caches upstream data.gov.in responses and reports unavailable states honestly.
+ */
 import { z } from 'zod'
 import { withVercelRuntime } from './_lib/adapter.js'
 import {

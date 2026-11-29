@@ -1,3 +1,4 @@
+/* Stylesheet manifest importing Tailwind CSS, design tokens, layout, and page styles. */
 @import "tailwindcss";
 @import "./styles/tokens.css";
 @import "./styles/base.css";

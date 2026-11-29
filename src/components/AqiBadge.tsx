@@ -1,3 +1,7 @@
+/**
+ * Accessible AQI category badge pairing color-coded status with text labels.
+ * Ensures color is never the sole indicator of air-quality severity.
+ */
 import { CATEGORY_CLASS } from '../constants/aqi'
 import type { AqiCategory } from '../types'
 

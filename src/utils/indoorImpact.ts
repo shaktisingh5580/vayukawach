@@ -1,3 +1,7 @@
+/**
+ * Pure CADR room-sizing and indoor intervention comparison helpers.
+ * Scales target air changes per hour when household vulnerabilities are present.
+ */
 import type { HourlyPoint } from '../types'
 
 /** Exposure proxy in µg/m³·h. This is not inhaled dose and not medical risk. */

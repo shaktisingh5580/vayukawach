@@ -1,3 +1,7 @@
+/**
+ * Size-bounded JSON request body reader for serverless API handlers.
+ * Rejects oversized payloads early with HTTP 413 before schema parsing.
+ */
 export type JsonBodyResult =
   | { ok: true; value: unknown }
   | { ok: false; status: 400 | 413 }

@@ -1,3 +1,7 @@
+/**
+ * Domain types for pollutants, CPCB assessments, official stations, and weather.
+ * Enforces strict type separation between model estimates and official data.
+ */
 export type PollutantKey = 'pm25' | 'pm10' | 'no2' | 'so2' | 'co' | 'o3' | 'nh3'
 
 export type AqiCategory = 'Good' | 'Satisfactory' | 'Moderate' | 'Poor' | 'Very Poor' | 'Severe'

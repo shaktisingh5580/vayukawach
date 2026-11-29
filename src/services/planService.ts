@@ -1,3 +1,7 @@
+/**
+ * Client adapter for POST /api/plan optional Gemini daily brief generation.
+ * Returns structured sections or a clean unavailable state without blocking the plan.
+ */
 import { z } from 'zod'
 import type { AiBrief, PlannerResult, Profile } from '../types'
 import type { ChatContext } from './chatService'

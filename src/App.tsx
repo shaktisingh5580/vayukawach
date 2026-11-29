@@ -1,3 +1,7 @@
+/**
+ * Root router wiring lazy-loaded pages inside AppProvider, ErrorBoundary, and AppShell.
+ * Keeps initial bundle size small via route-level code splitting.
+ */
 import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { AppProvider } from './context/AppContext'

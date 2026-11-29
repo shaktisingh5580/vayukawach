@@ -1,3 +1,7 @@
+/**
+ * Deterministic post-generation safety and relevance filter for Gemini outputs.
+ * Blocks medical advice, ozone devices, unsafe DIY filters, and invented metrics.
+ */
 import type { SourceId } from '../../src/constants/sources.js'
 import { classifyChatIntent, isChatAnswerRelevant } from '../../src/services/chatFallback.js'
 

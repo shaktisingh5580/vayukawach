@@ -1,3 +1,7 @@
+/**
+ * Local-date, greeting, and relative freshness formatting helpers.
+ * Keeps daily checklist keys and timestamps consistent across timezones.
+ */
 const MINUTE = 60_000
 const HOUR = 3_600_000
 

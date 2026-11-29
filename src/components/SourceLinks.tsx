@@ -1,3 +1,7 @@
+/**
+ * Renders clickable attribution links from trusted SOURCE_METADATA identifiers.
+ * Keeps provider and methodology citations uniform across planner and chat responses.
+ */
 import { SOURCE_METADATA } from '../constants/sources'
 import type { SourceId } from '../constants/sources'
 

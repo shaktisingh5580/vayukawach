@@ -1,3 +1,7 @@
+/**
+ * Normalizes data.gov.in CPCB station records into structured pollutant readings.
+ * Preserves published values as-is without inventing missing AQI scores.
+ */
 export interface OfficialPollutant {
   /** Canonical key: PM25, PM10, NO2, SO2, CO, O3, NH3. */
   id: string

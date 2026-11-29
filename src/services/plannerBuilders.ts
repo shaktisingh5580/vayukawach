@@ -1,3 +1,7 @@
+/**
+ * Pure recommendation builder functions for each daily planner category.
+ * Generates structured 9-field actions tailored to household sensitivities and routine.
+ */
 import type { PollutionWindow, Profile, Recommendation } from '../types'
 import { estimateCadr } from '../utils/impact'
 import { beneficiariesFor } from './plannerWindows'

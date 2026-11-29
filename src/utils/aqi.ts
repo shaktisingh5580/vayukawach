@@ -1,3 +1,7 @@
+/**
+ * Pure CPCB 7-pollutant sub-index interpolation, dominance, and coverage rules.
+ * Requires >=3 valid pollutants including PM2.5 or PM10 and caps indices at 500.
+ */
 import {
   AQI_CATEGORY_RANGES,
   AQI_SCALE_MAX,

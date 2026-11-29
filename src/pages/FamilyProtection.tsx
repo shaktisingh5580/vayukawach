@@ -1,3 +1,7 @@
+/**
+ * Family Care page offering tailored precautions for six sensitive groups.
+ * Includes a privacy-safe share summary that omits household composition details.
+ */
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Briefcase, ClipboardCopy, GraduationCap, HeartPulse, Share2, ShieldCheck, Users } from 'lucide-react'

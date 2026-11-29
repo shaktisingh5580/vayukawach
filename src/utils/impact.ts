@@ -1,3 +1,7 @@
+/**
+ * Deterministic transport CO2e and outdoor exposure-proxy calculations.
+ * Exports versioned factors (vayu-planning-2026.1) and +/-20% uncertainty bands.
+ */
 import type { CommuteMode } from '../types'
 export {
   budgetRank,

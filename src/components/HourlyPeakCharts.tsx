@@ -1,3 +1,7 @@
+/**
+ * Shared dual PeakChart section with optional accessible hourly data table.
+ * Ensures every chart visualization has a keyboard- and screen-reader-friendly table.
+ */
 import { useState } from 'react'
 import type { HourlyPoint } from '../types'
 import { PeakChart } from './ui/peak-chart'

@@ -1,3 +1,7 @@
+/**
+ * Small className composition utility for conditional component styling.
+ * Avoids bringing in an external classnames dependency.
+ */
 import type { CSSProperties } from 'react'
 
 /**

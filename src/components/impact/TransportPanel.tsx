@@ -1,3 +1,7 @@
+/**
+ * Interactive commute emissions calculator comparing modes against a solo-car baseline.
+ * Uses versioned per-km factors with a +/-20% planning band for transparent estimates.
+ */
 import { Info } from 'lucide-react'
 import { COMMUTE_MODES } from '../../constants/aqi'
 import { TRANSPORT_FACTORS, TRANSPORT_FACTOR_VERSION } from '../../utils/impact'

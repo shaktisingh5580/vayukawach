@@ -1,3 +1,7 @@
+/**
+ * Consistent page header rendering eyebrow label, single <h1>, description, and actions.
+ * Maintains semantic heading hierarchy across every lazy-loaded route.
+ */
 import type { ReactNode } from 'react'
 
 interface PageHeadingProps {

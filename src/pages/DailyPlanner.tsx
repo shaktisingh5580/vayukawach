@@ -1,3 +1,7 @@
+/**
+ * Personalized Daily Planner page with category filters and action checklist.
+ * Displays deterministic recommendations first and an optional Gemini daily brief.
+ */
 import { useState } from 'react'
 import { Sparkles } from 'lucide-react'
 import { useApp } from '../context/AppContext'

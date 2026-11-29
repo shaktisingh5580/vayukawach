@@ -1,3 +1,7 @@
+/**
+ * Curated transport, household, and community sustainability alternatives.
+ * Deliberately avoids fabricated kilogram or city-wide AQI reduction claims.
+ */
 import type { EvidenceLevel } from '../types'
 
 export type AlternativeDomain = 'household' | 'community'

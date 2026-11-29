@@ -1,3 +1,7 @@
+/**
+ * Sliding 2-hour forecast window analyzer over hourly model AQI series.
+ * Identifies cleaner and higher-pollution windows without hardcoded time assumptions.
+ */
 import type { AqiAssessment, HourlyPoint, PollutionWindow, Profile } from '../types'
 import { dominantPollutant } from '../utils/aqi'
 

@@ -1,3 +1,7 @@
+/**
+ * Action Impact Simulator page for transport emissions, exposure, and indoor sizing.
+ * Uses deterministic, versioned factors with explicit uncertainty bands.
+ */
 import { useMemo, useState } from 'react'
 import { TrendingDown } from 'lucide-react'
 import { useApp } from '../context/AppContext'

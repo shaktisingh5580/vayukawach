@@ -1,3 +1,7 @@
+/**
+ * Enumerated household, commute, cooking fuel, ventilation, and budget options.
+ * Ensures onboarding, settings, planner, and API schemas share identical values.
+ */
 export const COMMUTE_MODES = [
   'Metro',
   'Bus',

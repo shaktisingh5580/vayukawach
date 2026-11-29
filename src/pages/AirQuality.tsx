@@ -1,3 +1,7 @@
+/**
+ * Detailed Air Quality page separating model estimates from official CPCB stations.
+ * Presents 7-pollutant sub-indices, PeakChart trends, and an accessible data table.
+ */
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { useApp } from '../context/AppContext'

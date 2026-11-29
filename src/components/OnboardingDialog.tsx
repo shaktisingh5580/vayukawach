@@ -1,3 +1,7 @@
+/**
+ * Four-step onboarding wizard capturing location, household, routine, and review.
+ * Stores only non-identifying local preferences with sensible optional defaults.
+ */
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, Check, MapPin, ShieldCheck, SlidersHorizontal, Sparkles, Users } from 'lucide-react'
 import { Modal } from './Modal'

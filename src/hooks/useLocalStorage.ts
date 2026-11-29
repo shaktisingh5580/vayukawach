@@ -1,3 +1,7 @@
+/**
+ * Generic React state hook synchronized with localStorage and JSON validation.
+ * Falls back cleanly when storage is unavailable or contains malformed data.
+ */
 import { useCallback, useEffect, useState } from 'react'
 
 export function useLocalStorageState<T>(

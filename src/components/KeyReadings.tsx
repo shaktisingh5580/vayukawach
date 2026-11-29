@@ -1,3 +1,7 @@
+/**
+ * Compact strip of current pollutant and weather readings with explicit units.
+ * Displays unavailable states honestly whenever upstream fields are missing.
+ */
 import type { ReactNode } from 'react'
 
 export interface KeyReading {

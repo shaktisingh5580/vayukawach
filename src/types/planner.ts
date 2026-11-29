@@ -1,3 +1,7 @@
+/**
+ * Domain types for deterministic planner recommendations, windows, and AI briefs.
+ * Aligns frontend planner rendering with /api/plan Zod schemas.
+ */
 import type { SourceId } from '../constants/sources'
 import type { BudgetBand } from './profile'
 

@@ -1,3 +1,7 @@
+/**
+ * Browser entrypoint mounting the React 19 application and bundled Fontsource fonts.
+ * Configures BrowserRouter and global stylesheet imports.
+ */
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource/manrope/400.css'

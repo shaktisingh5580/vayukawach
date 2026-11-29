@@ -1,3 +1,7 @@
+/**
+ * Client service fetching and caching Open-Meteo CAMS air quality and weather.
+ * Uses 10-minute rounded-coordinate TTL caching to reduce redundant network calls.
+ */
 import { assessAqi } from '../utils/aqi'
 import type { AirQualitySnapshot, LocationState, ModelSnapshot, WeatherNow } from '../types'
 import {

@@ -1,3 +1,7 @@
+/**
+ * Global Vitest DOM setup configuring jest-dom matchers and browser polyfills.
+ * Ensures consistent test isolation across all component and page specs.
+ */
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'

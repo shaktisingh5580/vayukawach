@@ -165,12 +165,11 @@ provider overload, so `/api/chat` and `/api/plan` cannot drift apart.
 
 | Chunk | Raw | Gzip |
 | --- | --- | --- |
-| `index` (app shell + dashboard) | ~413 kB | ~129 kB |
-| `AirQuality` (Recharts) | ~444 kB | ~125 kB |
-| other pages | 0.5–26 kB each | 0.3–8 kB each |
+| `index` (app shell + dashboard + PeakChart) | ~321 kB | ~103 kB |
+| `ImpactSimulator` | ~29 kB | ~9 kB |
+| other pages | 0.5–16 kB each | 0.3–6.2 kB each |
 
-- The charting library is isolated in the AirQuality chunk, so Recharts is not downloaded until the user opens
-  the air-quality page (or the lazy route is prefetched).
+- 24-hour forecast trends use the zero-dependency Canvas 2D `PeakChart` component (`src/components/ui/peak-chart.tsx`), eliminating heavy external charting libraries.
 - Provider responses are cached for 10 minutes per rounded coordinate, so navigating between pages does not
   re-hit Open-Meteo.
 - Images: none. Icons are tree-shaken from `lucide-react`. Fonts are system fonts, so there is no font request.

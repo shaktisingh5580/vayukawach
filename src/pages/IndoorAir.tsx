@@ -1,3 +1,7 @@
+/**
+ * Indoor Air Guide page featuring budget-filtered actions and CADR room sizing.
+ * Highlights source control and warns against ozone-generating air cleaners.
+ */
 import { useState } from 'react'
 import { AlertTriangle, Check, Filter, Home, ShieldCheck, SlidersHorizontal, Wind } from 'lucide-react'
 import { useApp } from '../context/AppContext'

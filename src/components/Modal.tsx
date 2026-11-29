@@ -1,3 +1,7 @@
+/**
+ * Reusable accessible native <dialog> wrapper with Escape and backdrop handling.
+ * Standardizes modal focus management and labelled close controls across the app.
+ */
 import { useEffect, useId, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { X } from 'lucide-react'

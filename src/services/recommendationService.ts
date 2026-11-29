@@ -1,3 +1,7 @@
+/**
+ * Deterministic daily planner orchestrator combining forecast windows and builders.
+ * Produces prioritized household actions and summary metrics from current readings.
+ */
 import { CATEGORY_SUMMARY, DEFAULT_PROFILE } from '../constants/aqi'
 import type {
   AqiAssessment,

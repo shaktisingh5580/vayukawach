@@ -1,3 +1,7 @@
+/**
+ * Privacy-safe plain-text summary builder for family and community sharing.
+ * Deliberately omits household composition and personal profile details.
+ */
 import type { AqiAssessment, PlannerResult } from '../types'
 
 export interface ShareSummaryInput {

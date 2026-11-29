@@ -1,3 +1,7 @@
+/**
+ * Expandable daily planner action card with checklist toggle and 9-field rationale.
+ * Explains why, when, who benefits, effort, cost, and limitations for each step.
+ */
 import { Link } from 'react-router-dom'
 import { ArrowRight, Check, ChevronDown } from 'lucide-react'
 import { recommendationTitle } from '../../services/recommendationService'

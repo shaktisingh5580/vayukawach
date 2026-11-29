@@ -1,3 +1,7 @@
+/**
+ * Zod schema validation, default profile factory, and coordinate rounding helpers.
+ * Sanitizes untrusted localStorage data and protects location precision.
+ */
 import { z } from 'zod'
 import { DEFAULT_PROFILE } from '../constants/aqi'
 import {

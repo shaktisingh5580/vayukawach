@@ -1,3 +1,7 @@
+/**
+ * Controlled numeric input supporting temporary blank edits and range validation.
+ * Prevents cursor jumping or forced zeros while typing household counts or distances.
+ */
 import { useEffect, useState } from 'react'
 
 interface NumberFieldProps {

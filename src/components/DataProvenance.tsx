@@ -1,3 +1,7 @@
+/**
+ * Provenance disclosure card showing provider attribution, freshness, and caveats.
+ * Enforces transparent separation between Open-Meteo model data and CPCB stations.
+ */
 import { AlertTriangle, CloudSun, Database, ShieldCheck } from 'lucide-react'
 import type { OfficialSnapshot } from '../types'
 import { formatObservedAt, formatRelativeTime } from '../utils/date'

@@ -1,3 +1,7 @@
+/**
+ * Overview summary cards for model AQI, weather conditions, and forecast windows.
+ * Surfaces key household metrics before the user drills into detailed views.
+ */
 import { Link } from 'react-router-dom'
 import { ArrowRight, CloudSun, Sun, TrendingDown } from 'lucide-react'
 import { AqiBadge } from '../AqiBadge'

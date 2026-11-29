@@ -1,3 +1,7 @@
+/**
+ * Household and routine preference form shared by Onboarding and Settings.
+ * Validates counts, sensitivities, commute mode, and budget bands via Zod.
+ */
 import {
   BUDGET_BANDS,
   COMMUTE_MODES,

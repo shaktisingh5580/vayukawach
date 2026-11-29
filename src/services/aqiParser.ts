@@ -1,3 +1,7 @@
+/**
+ * Normalizes Open-Meteo Air Quality and Weather payloads into typed hourly series.
+ * Converts units (such as CO ug/m3 to mg/m3) consistently before AQI math runs.
+ */
 import { z } from 'zod'
 import { assessAqi } from '../utils/aqi'
 import { formatHourLabel } from '../utils/date'

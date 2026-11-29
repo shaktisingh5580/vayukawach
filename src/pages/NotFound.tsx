@@ -1,3 +1,7 @@
+/**
+ * Fallback 404 route view guiding users back to the Home Overview.
+ * Prevents dead-end navigation states on unknown client routes.
+ */
 import { Link } from 'react-router-dom'
 import { Wind } from 'lucide-react'
 

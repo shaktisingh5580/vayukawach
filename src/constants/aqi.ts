@@ -1,3 +1,7 @@
+/**
+ * Official CPCB 7-pollutant breakpoints, averaging periods, and category bands.
+ * Serves as the single deterministic source of truth for sub-index calculations.
+ */
 import type { AqiCategory, PollutantKey, Profile } from '../types'
 
 export { BUDGET_BANDS, COMMUTE_MODES } from './profileOptions.js'

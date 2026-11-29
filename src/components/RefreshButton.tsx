@@ -1,3 +1,7 @@
+/**
+ * Provider refresh button with loading spinner and last-updated status feedback.
+ * Lets users trigger live Open-Meteo and CPCB fetches on demand.
+ */
 import { RefreshCw } from 'lucide-react'
 
 interface RefreshButtonProps {

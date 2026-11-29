@@ -1,3 +1,7 @@
+/**
+ * Budget-tiered indoor air-quality measures and explicit safety exclusions.
+ * Prioritizes source control and warns against ozone generators or unsafe DIY filters.
+ */
 import type { BudgetBand } from '../types'
 
 export interface IndoorAction {

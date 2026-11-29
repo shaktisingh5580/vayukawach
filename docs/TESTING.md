@@ -10,11 +10,11 @@ npm run test:watch     # watch mode
 npm run test:coverage  # v8 coverage, thresholds enforced
 ```
 
-Latest verified result (2026-11-22):
+Latest verified result (2026-11-27):
 
 ```
-Test Files  29 passed (29)
-Tests      235 passed (235)
+Test Files  80 passed (80)
+Tests      309 passed (309)
 ```
 
 ---

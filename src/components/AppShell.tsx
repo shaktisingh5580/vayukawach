@@ -1,3 +1,7 @@
+/**
+ * Persistent application shell with collapsible icon-rail sidebar and frosted topbar.
+ * Manages accessible desktop/mobile navigation, location dialog, and onboarding modal.
+ */
 import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import {

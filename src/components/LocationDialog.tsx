@@ -1,3 +1,7 @@
+/**
+ * Modal dialog wrapper for changing the active city or browser coordinates.
+ * Keeps location updates accessible and consistent across all routes.
+ */
 import { Modal } from './Modal'
 import { LocationSearch } from './LocationSearch'
 import type { LocationState } from '../types'

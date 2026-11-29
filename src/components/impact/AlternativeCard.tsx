@@ -1,3 +1,7 @@
+/**
+ * Individual sustainable alternative card with cost, practicality, and caveats.
+ * Presents qualitative and bounded options without fabricating emission numbers.
+ */
 import type { SustainableAlternative } from '../../constants/alternatives'
 
 /**

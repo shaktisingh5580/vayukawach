@@ -1,3 +1,7 @@
+/**
+ * Deterministic intent classifier and fallback responder for Ask VayuKawach AI.
+ * Guarantees grounded, safe answers when Gemini is unconfigured or unavailable.
+ */
 // NOTE: the explicit `.js` extension is required. This module is imported by the
 // Vercel functions in `api/`, which run on Node's ESM loader. Node does not do
 // extensionless resolution, so omitting `.js` crashes the function at link time

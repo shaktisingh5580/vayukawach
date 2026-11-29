@@ -1,3 +1,7 @@
+/**
+ * Tabbed panel of transport, household, and community sustainability alternatives.
+ * Helps households explore realistic actions without implying instant city-wide AQI shifts.
+ */
 import { Leaf, Users } from 'lucide-react'
 import { COMMUTE_MODES } from '../../constants/aqi'
 import { COMMUNITY_ALTERNATIVES, HOUSEHOLD_ALTERNATIVES } from '../../constants/alternatives'

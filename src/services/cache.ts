@@ -1,3 +1,7 @@
+/**
+ * In-memory and session-scoped TTL cache helper for client provider responses.
+ * Supports explicit bypass on manual refresh and safe eviction on expiry.
+ */
 export interface CacheEntry<T> {
   value: T
   fetchedAt: number

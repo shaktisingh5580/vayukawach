@@ -1,3 +1,7 @@
+/**
+ * Client adapter for GET /api/aqi official CPCB station observations.
+ * Preserves explicit unavailable reasons instead of synthesizing missing readings.
+ */
 import { z } from 'zod'
 import type { OfficialPollutant, OfficialSnapshot } from '../types'
 import { categoryFromAqi } from '../utils/aqi'

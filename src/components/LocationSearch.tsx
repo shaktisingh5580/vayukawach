@@ -1,3 +1,7 @@
+/**
+ * City search, optional browser geolocation, and manual coordinate selector.
+ * Rounds stored coordinates to ~1 km to protect household location privacy.
+ */
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { ArrowRight, LocateFixed, MapPin, Search } from 'lucide-react'

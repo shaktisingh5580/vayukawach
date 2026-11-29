@@ -1,3 +1,7 @@
+/**
+ * Visual 24-hour forecast timeline highlighting cleaner and higher-pollution windows.
+ * Helps households schedule outdoor trips around actual hourly forecast dips.
+ */
 import { Clock3, Moon, Sun } from 'lucide-react'
 import { CATEGORY_CLASS } from '../constants/aqi'
 import type { AqiAssessment, PollutionWindow } from '../types'

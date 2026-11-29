@@ -1,3 +1,7 @@
+/**
+ * GET /api/health endpoint reporting safe boolean provider configuration flags.
+ * Never exposes API keys, tokens, or internal environment values.
+ */
 import { withVercelRuntime } from './_lib/adapter.js'
 
 export const config = { runtime: 'nodejs' }

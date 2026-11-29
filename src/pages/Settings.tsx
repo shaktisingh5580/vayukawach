@@ -1,3 +1,7 @@
+/**
+ * Preferences & Privacy page for editing household profile and inspecting health.
+ * Provides one-click profile reset and complete local-storage deletion.
+ */
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Database, MapPin, ShieldCheck, Trash2 } from 'lucide-react'

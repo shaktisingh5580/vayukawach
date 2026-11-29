@@ -1,3 +1,7 @@
+/**
+ * Hook managing model and official air-quality fetches, caching, and stale state.
+ * Ensures a location switch never displays stale readings from a prior city.
+ */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AirQualityResult, AirQualitySnapshot, LocationState } from '../types'
 import { fetchAirQuality } from '../services/aqiService'

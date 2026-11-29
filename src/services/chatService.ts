@@ -1,3 +1,7 @@
+/**
+ * Client adapter for POST /api/chat with automatic deterministic fallback.
+ * Sends bounded context snapshots and handles network or timeout failures cleanly.
+ */
 import { z } from 'zod'
 import { SOURCE_METADATA } from '../constants/sources'
 import type { ChatAnswer } from '../types'

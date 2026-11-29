@@ -1,3 +1,7 @@
+/**
+ * Shared fetch wrapper enforcing request timeouts and bounded transient retries.
+ * Prevents hung provider requests from blocking UI state updates.
+ */
 export class HttpError extends Error {
   status: number
 

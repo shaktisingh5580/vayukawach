@@ -1,3 +1,7 @@
+/**
+ * Indoor air intervention comparison covering source control, filtration, and ventilation.
+ * Connects room volume and target ACH sizing with explicit safety caveats.
+ */
 import { Link } from 'react-router-dom'
 import { Info } from 'lucide-react'
 import type { CadrEstimate } from '../../utils/impact'

@@ -1,3 +1,7 @@
+/**
+ * Fixed-window API rate limiter supporting Upstash Redis with in-memory fallback.
+ * Protects serverless Gemini and official data endpoints from request bursts.
+ */
 import { createHash } from 'node:crypto'
 
 const buckets = new Map<string, { count: number; resetAt: number }>()

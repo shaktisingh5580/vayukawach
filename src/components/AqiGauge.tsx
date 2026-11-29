@@ -1,3 +1,7 @@
+/**
+ * Visual AQI gauge displaying the estimated CPCB-style score and category band.
+ * Clearly separates model estimates from official station measurements.
+ */
 import { AQI_SCALE_MAX } from '../constants/aqi'
 import { cssVars } from '../utils/style'
 

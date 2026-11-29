@@ -1,3 +1,7 @@
+/**
+ * Outdoor exposure-time proxy comparison between current hours and the cleaner window.
+ * Explicitly frames PM2.5 x hours as an exposure proxy rather than inhaled medical dose.
+ */
 import { Info } from 'lucide-react'
 
 interface ExposurePanelProps {

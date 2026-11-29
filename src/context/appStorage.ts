@@ -1,3 +1,7 @@
+/**
+ * Schema-validated localStorage persistence helpers for vayu.*.v1 keys.
+ * Safely parses stored household state and resets corrupted entries to defaults.
+ */
 import { assessAqi } from '../utils/aqi'
 import { POPULAR_CITIES } from '../constants/aqi'
 import { locationSchema } from '../utils/profile'

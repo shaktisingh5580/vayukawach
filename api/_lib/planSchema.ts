@@ -1,3 +1,7 @@
+/**
+ * Zod request/response schemas and Gemini responseSchema for POST /api/plan.
+ * Constrains AI brief section titles to a closed enum to prevent hallucinations.
+ */
 import { z } from 'zod'
 import { Type } from '@google/genai'
 import { AQI_CATEGORY_RANGES, BUDGET_BANDS, COMMUTE_MODES } from '../../src/constants/aqi.js'

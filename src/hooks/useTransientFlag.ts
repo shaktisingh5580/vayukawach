@@ -1,3 +1,7 @@
+/**
+ * Timer-backed boolean flag hook for temporary copy and save confirmations.
+ * Automatically cleans up pending timeouts on unmount.
+ */
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 /**
