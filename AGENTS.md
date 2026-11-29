@@ -66,15 +66,15 @@ Node 20+ is expected. Install once with `npm install`.
 | `npm run dev` | Vite dev server on http://localhost:5173 | UI works; `/api/*` returns 404 (see §9) |
 | `npm run typecheck` | `tsc -b` across app, node and api projects | clean |
 | `npm run lint` | oxlint | clean, zero warnings |
-| `npm test` | Vitest, current file count | 331 tests pass in 82 files |
-| `npm run test:coverage` | Vitest + v8 coverage, thresholds enforced | 88.84 / 78.77 / 84.38 / 92.46 (stmts/branch/fns/lines; expanded production scope) |
+| `npm test` | Vitest, current file count | 380 tests pass in 87 files |
+| `npm run test:coverage` | Vitest + v8 coverage, thresholds enforced | 90.55 / 81.75 / 86.44 / 93.09 (stmts/branch/fns/lines; expanded production scope) |
 | `npm run build` | `tsc -b && vite build` → `dist/` | succeeds; initial chunk ~413 kB / ~129 kB gzip |
 | `npm run preview` | Serve the production build | UI works; same `/api` caveat as `dev` |
 | `npm run smoke` | Calls the **deployed** API over HTTP and asserts every endpoint returns its documented status | all checks PASS; the only test that can catch a serverless module-resolution failure |
 | `vercel dev` | Local Vercel runtime | `/api/chat`, `/api/plan`, `/api/aqi`, `/api/health` work |
 | `npm run check:providers` | Probes Gemini and data.gov.in with the `.env` credentials (never prints a key) | PASS per configured provider; `SKIP` when unset. Not a substitute for `vercel dev` |
 
-Always run `typecheck`, `lint`, `lint:quality`, `test:coverage` and `build` before declaring work done. See docs/CODE_QUALITY_REPORT.md for the scoped quality gate and remaining warnings.
+Always run `typecheck`, `lint`, `lint:quality`, `test:coverage` and `build` before declaring work done. See docs/CODE_QUALITY_REPORT.md for the global quality gates and verification limits.
 
 ---
 
@@ -383,8 +383,9 @@ every key and restores in-memory defaults.
 - Every test must clean up: the setup unstubs globals and clears localStorage after each test.
 - Mock `fetch` with `vi.stubGlobal`, not module patches, except `@google/genai` which is mocked with
   `vi.hoisted` + `vi.mock` in the API tests.
-- Coverage scope is `src/utils`, `src/services`, `src/constants`, `api/**`. Page/component rendering is
-  covered by `src/App.test.tsx` and `src/components/*.test.tsx`, not by the coverage gate.
+- Coverage includes production TypeScript and TSX across src and api, including pages, hooks and canvas helpers.
+  Global thresholds are 90/80/85/92 for statements/branches/functions/lines; critical modules have additional thresholds.
+  Run Playwright with deterministic provider fixtures for browser regressions and axe checks.
 - Assertions must be about real behaviour: computed numbers, provenance labels, explicit unavailable states,
   and "no fabrication" guarantees. Snapshot tests are not used.
 - Privacy tests assert the *absence* of household detail in outbound text. `src/utils/share.test.ts` fails if

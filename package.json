@@ -14,7 +14,7 @@
     "test:coverage": "vitest run --coverage",
     "smoke": "node scripts/smoke-api.mjs",
     "check:providers": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-providers.ps1",
-    "lint:quality": "oxlint --deny-warnings -D complexity -D no-nested-ternary --ignore-pattern '**/*.test.*' src/domain src/contracts src/services/plannerAdvice.ts src/services/plannerBuilders.ts src/services/recommendationService.ts src/services/http.ts src/services/chatService.ts src/services/planService.ts src/pages/DailyPlanner.tsx src/components/planner/AiBriefPanel.tsx"
+    "lint:quality": "oxlint --deny-warnings -D complexity -D no-nested-ternary -D max-depth -D typescript/no-explicit-any -D no-unsafe-finally -D typescript/no-non-null-asserted-optional-chain --ignore-pattern '**/*.test.*' --ignore-pattern '**/*.spec.*' src api && node scripts/check-module-size.mjs"
   },
   "dependencies": {
     "@fontsource/instrument-serif": "^5.3.0",

@@ -5,6 +5,7 @@
 import { useState } from 'react'
 import type { HourlyPoint } from '../types'
 import { PeakChart } from './ui/peak-chart'
+import { hasConsecutiveHours } from '../domain/forecastTime'
 
 const HORIZONS = ['Next 12h', 'Next 24h'] as const
 type Horizon = (typeof HORIZONS)[number]
@@ -16,13 +17,15 @@ function extractMetricSeries(
 ): { data: number[]; labels: string[]; peak: number | null; trend: 'up' | 'down' | 'none' } {
   const sliced = horizon === 'Next 12h' ? points.slice(0, 12) : points
   const valid = sliced.filter(
-    (p): p is HourlyPoint & Record<typeof key, number> => p[key] !== null,
+    (p): p is HourlyPoint & Record<typeof key, number> => p[key] !== null && Number.isFinite(p[key]) && p[key] >= 0,
   )
-  if (valid.length < 2) return { data: [], labels: [], peak: null, trend: 'none' }
+  if (valid.length < 2 || valid.length !== sliced.length || !hasConsecutiveHours(sliced)) return { data: [], labels: [], peak: null, trend: 'none' }
   const data = valid.map(p => p[key])
   const labels = valid.map(p => p.label)
   const peak = Math.max(...data)
-  const trend = data[data.length - 1] > data[0] ? 'up' : data[data.length - 1] < data[0] ? 'down' : 'none'
+  let trend: 'up' | 'down' | 'none' = 'none'
+  if (data[data.length - 1] > data[0]) trend = 'up'
+  else if (data[data.length - 1] < data[0]) trend = 'down'
   return { data, labels, peak, trend }
 }
 
@@ -100,7 +103,7 @@ export function HourlyPeakCharts({
               <p className="empty-copy">PM2.5 hourly trend is unavailable for this window.</p>
             )}
           </div>
-          {showTable && (
+          {(showTable || aqiSeries.peak === null || pmSeries.peak === null) && (
             <details className="data-table">
               <summary>View the hourly data as a table</summary>
               <table>

@@ -83,3 +83,9 @@ export function workerAdvice(ctx: RecommendationCtx): string {
   if (ctx.isElevated) return `Shift strenuous tasks away from ${ctx.worstLabel} where possible, take breaks in a cleaner indoor area, and discuss exposure controls with your employer.`
   return `Use the cleaner window only after rechecking air quality: ${ctx.bestLabel}. Keep water and breaks available.`
 }
+
+export function outdoorSuggestedTime(ctx: RecommendationCtx): string {
+  if (ctx.pollutionState === 'unavailable') return 'Recheck current readings'
+  if (ctx.isElevated) return 'Recheck before outdoor travel or exertion'
+  return ctx.bestLabel
+}

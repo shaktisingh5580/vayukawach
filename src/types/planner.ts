@@ -3,6 +3,7 @@
  * Aligns frontend planner rendering with /api/plan Zod schemas.
  */
 import type { SourceId } from '../constants/sources'
+import type { ChatResponse, PlanResponse, BriefSection } from '../contracts/ai'
 import type { BudgetBand } from './profile'
 
 export type RecommendationCategory =
@@ -42,6 +43,8 @@ export interface PollutionWindow {
   start: string
   end: string
   averageAqi: number | null
+  /** Maximum hourly AQI in the window; an average can hide a short severe peak. */
+  peakAqi?: number | null
   averagePm25: number | null
 }
 
@@ -53,24 +56,9 @@ export interface PlannerResult {
   contextSummary: string
 }
 
-export interface AiBriefSection {
-  title: string
-  guidance: string
-}
-
-export interface AiBrief {
-  source: 'gemini' | 'unavailable'
-  greeting: string | null
-  sections: AiBriefSection[]
-  sources: SourceId[]
-  reason: string | null
-}
-
-export interface ChatAnswer {
-  answer: string
-  sources: SourceId[]
-  source: 'gemini' | 'fallback'
-}
+export type AiBriefSection = BriefSection
+export type AiBrief = PlanResponse
+export type ChatAnswer = ChatResponse
 
 export interface ChatMessage {
   role: 'user' | 'assistant'

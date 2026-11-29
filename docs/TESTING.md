@@ -13,8 +13,8 @@ npm run test:coverage  # v8 coverage, thresholds enforced
 Latest verified local run:
 
 ```
-Test Files  82 passed (82)
-Tests      331 passed (331)
+Test Files  87 passed (87)
+Tests      380 passed (380)
 ```
 
 ---
@@ -37,12 +37,12 @@ Measured over all production TypeScript and TSX in src and api, including pages,
 
 | Metric | Result | Enforced Threshold |
 | --- | --- | --- |
-| Statements | 88.84% | 80% |
-| Branches | 78.77% | 70% |
-| Functions | 84.38% | 75% |
-| Lines | 92.46% | 82% |
+| Statements | 90.55% | 90% |
+| Branches | 81.75% | 80% |
+| Functions | 86.44% | 85% |
+| Lines | 93.09% | 92% |
 
-Thresholds are enforced in `vitest.config.ts` across production TypeScript sources; tests, declarations and test infrastructure are excluded. `coverage/` is generated and should not be committed.
+Thresholds are enforced in `vitest.config.ts` across production TypeScript sources; tests, declarations and test infrastructure are excluded. Additional thresholds protect domain modules, AI response contracts, HTTP handling, Gemini deadlines and chart-motion calculations. `coverage/` is generated and should not be committed.
 
 ---
 
@@ -157,14 +157,12 @@ observation. There are no snapshot files, so formatting changes cannot silently 
 
 ## 6. What is not covered
 
-- **No end-to-end browser tests.** There is no Playwright/Cypress suite, so real navigation, focus order and
-  responsive layout are verified manually (see `DEMO_GUIDE.md`).
+- **Browser coverage is targeted, not exhaustive.** Ten Playwright tests passed using synthetic upstream fixtures. Eight routes were checked for critical and serious axe findings; keyboard forecast selection and AI-provider failure also passed. Full responsive and assistive-technology testing remains manual.
 - **No live provider contract tests.** If Open-Meteo changes its schema, tests still pass and the app shows an
   explicit "unexpected payload" state. Add a scheduled smoke test against the deployed URL to catch this
   earlier.
 - **No real Gemini calls in CI.** The SDK is mocked; prompt quality is evaluated manually.
-- **No Lighthouse or axe run in this repository.** Accessibility is implemented and manually checked, but not
-  machine-audited here.
+- **Not a complete accessibility certification.** Automated axe scans do not establish all WCAG requirements; Lighthouse and manual assistive technology checks were not part of this run.
 - **Rate limiting and caching are per-process**, so multi-instance behaviour is not exercised.
 
 `docs/live-ai-evaluation.json` is a legacy exploratory capture. Its `PASS` values mean only that the endpoint

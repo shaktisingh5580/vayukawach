@@ -1,4 +1,4 @@
-/* Offscreen canvas layers and demo series for PeakChart. */
+/* Offscreen canvas layers for PeakChart. */
 import { BX, BY, CH, CW, HN, phi, rgbOf, rng, sdf, smooth } from "./peak-chart-math"
 
 const FIELD_FILL = "#1678ff"
@@ -24,19 +24,6 @@ const GRID_DY = 40.07
 const GRID_Y0 = 468.7
 const GRID_COLOR = "#5a87e1"
 const GRID_ALPHA = 0.23
-
-export const MONTH_DATA = [
-  60, 75, 91, 110, 120, 122, 116, 106, 96, 89, 88, 95, 112, 150, 339, 384, 400, 388, 318, 240, 182, 146, 126, 117, 115,
-  117, 121, 127, 134, 143,
-]
-export const SERIES: Record<string, { data: number[]; labels: string[] }> = {
-  Weekly: { data: [128, 152, 141, 226, 384, 262, 214], labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] },
-  Monthly: { data: MONTH_DATA, labels: MONTH_DATA.map((_, i) => `Day ${i + 1}`) },
-  Yearly: {
-    data: [92, 108, 104, 146, 171, 158, 214, 246, 231, 397, 322, 288],
-    labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-  },
-}
 
 function makeCanvas(w: number, h: number) {
   const c = document.createElement("canvas")

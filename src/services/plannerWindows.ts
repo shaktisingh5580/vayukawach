@@ -4,6 +4,7 @@
  */
 import type { AqiAssessment, HourlyPoint, PollutionWindow, Profile } from '../types'
 import { dominantPollutant } from '../utils/aqi'
+import { hasConsecutiveHours } from '../domain/forecastTime'
 
 function addHours(label: string, hours: number): string {
   const match = /^(\d{2}):(\d{2})$/.exec(label)
@@ -13,7 +14,7 @@ function addHours(label: string, hours: number): string {
   return `${String((hour + hours) % 24).padStart(2, '0')}:${minute}`
 }
 
-function hasConsecutiveHours(points: readonly HourlyPoint[]): boolean {
+function hasConsecutiveLabels(points: readonly HourlyPoint[]): boolean {
   for (let index = 1; index < points.length; index += 1) {
     const previous = points[index - 1]
     const current = points[index]
@@ -26,17 +27,17 @@ export function findBestWorstWindows(hourly: HourlyPoint[], windowHours = 2): {
   best: PollutionWindow | null
   worst: PollutionWindow | null
 } {
-  if (windowHours < 1) throw new Error('Window length must be at least one hour')
+  if (!Number.isInteger(windowHours) || windowHours < 1) throw new Error('Window length must be a positive integer')
   const candidates: PollutionWindow[] = []
 
   for (let index = 0; index + windowHours <= hourly.length; index += 1) {
     const slice = hourly.slice(index, index + windowHours)
-    if (!hasConsecutiveHours(slice)) continue
+    if (!hasConsecutiveHours(slice) || !hasConsecutiveLabels(slice)) continue
     const aqiValues = slice
       .map(point => point.aqi)
-      .filter((value): value is number => value !== null && value !== undefined)
+      .filter((value): value is number => value !== null && Number.isFinite(value) && value >= 0 && value <= 500)
     if (aqiValues.length !== slice.length) continue
-    const pm25Values = slice.map(point => point.pm25).filter((value): value is number => value !== null)
+    const pm25Values = slice.map(point => point.pm25).filter((value): value is number => value !== null && Number.isFinite(value) && value >= 0)
     const first = slice[0]
     const last = slice[slice.length - 1]
     if (!first || !last) continue
@@ -45,6 +46,7 @@ export function findBestWorstWindows(hourly: HourlyPoint[], windowHours = 2): {
       start: first.label,
       end: addHours(last.label, 1),
       averageAqi: Math.round(averageAqi),
+      peakAqi: Math.max(...aqiValues),
       averagePm25:
         pm25Values.length === 0
           ? null

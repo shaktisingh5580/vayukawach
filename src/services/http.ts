@@ -18,19 +18,33 @@ export interface FetchJsonOptions {
   body?: unknown
 }
 
-function delay(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms))
+class HttpPayloadError extends Error {}
+
+function delay(ms: number, signal?: AbortSignal): Promise<void> {
+  signal?.throwIfAborted()
+  return new Promise((resolve, reject) => {
+    const onAbort = () => {
+      clearTimeout(timer)
+      signal?.removeEventListener('abort', onAbort)
+      reject(signal?.reason)
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort)
+      resolve()
+    }, ms)
+    signal?.addEventListener('abort', onAbort, { once: true })
+  })
 }
 
 async function decodeResponse(response: Response): Promise<unknown> {
   if (!response.ok) throw new HttpError(`Request failed with status ${response.status}`, response.status)
   const text = await response.text()
-  if (!text) throw new Error('Provider returned an empty response')
+  if (!text) throw new HttpPayloadError('Provider returned an empty response')
   try {
     const payload: unknown = JSON.parse(text)
     return payload
   } catch {
-    throw new Error('Provider returned invalid JSON')
+    throw new HttpPayloadError('Provider returned invalid JSON')
   }
 }
 
@@ -58,19 +72,20 @@ async function fetchAttempt(url: string, options: FetchJsonOptions): Promise<unk
 }
 
 function canRetry(error: unknown, options: FetchJsonOptions): boolean {
-  if (options.signal?.aborted || options.method === 'POST') return false
+  if (options.signal?.aborted || options.method === 'POST' || error instanceof HttpPayloadError) return false
   return !(error instanceof HttpError) || error.status >= 500
 }
 
 export async function fetchJson(url: string, options: FetchJsonOptions = {}): Promise<unknown> {
-  const retries = options.method === 'POST' ? 0 : Math.max(0, options.retries ?? 1)
+  const requested = options.retries ?? 1
+  const retries = options.method === 'POST' || !Number.isFinite(requested) ? 0 : Math.max(0, Math.min(2, Math.floor(requested)))
   for (let attempt = 0; ; attempt += 1) {
     options.signal?.throwIfAborted()
     try {
       return await fetchAttempt(url, options)
     } catch (error) {
       if (attempt < retries && canRetry(error, options)) {
-        await delay(300 * 2 ** attempt)
+        await delay(300 * 2 ** attempt, options.signal)
         continue
       }
       options.signal?.throwIfAborted()

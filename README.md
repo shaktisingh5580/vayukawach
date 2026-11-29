@@ -10,7 +10,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](tsconfig.json)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black)](package.json)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](src/index.css)
-[![Tests](https://img.shields.io/badge/tests-331_passing-10b981?style=for-the-badge)](#testing--verification)
+[![Tests](https://img.shields.io/badge/tests-380_passing-10b981?style=for-the-badge)](#testing--verification)
 
 [![Stars](https://img.shields.io/github/stars/shaktisingh5580/vayukawach?style=social)](https://github.com/shaktisingh5580/vayukawach/stargazers)
 [![Forks](https://img.shields.io/github/forks/shaktisingh5580/vayukawach?style=social)](https://github.com/shaktisingh5580/vayukawach/network/members)
@@ -216,12 +216,12 @@ vayukawach/
 
 ## 🧪 Testing & Verification
 
-Unit and integration tests cover core domain logic, services, components, pages and API handlers. Strict lint checks also guard the refactored service and planner modules.
+Unit and integration tests cover core domain logic, services, components, pages and API handlers. Strict lint checks and module-size limits guard all production TypeScript.
 
 ```bash
 npm run typecheck       # tsc -b (app + node + api projects)
 npm run lint            # oxlint (warnings fail)
-npm run lint:quality    # strict complexity and nested-ternary checks in refactored modules
+npm run lint:quality    # six strict production lint rules plus module-size limit
 npm run test:coverage   # Vitest + v8 coverage thresholds
 npm run build           # Production Vite bundle check
 npm run check:providers # Probe Gemini + data.gov.in directly with .env keys
@@ -233,10 +233,11 @@ npm run check:providers # Probe Gemini + data.gov.in directly with .env keys
 | --- | --- |
 | `npm run typecheck` | **PASS** (`tsc -b`, 0 errors) |
 | `npm run lint` | **PASS** (zero standard lint warnings or errors) |
-| `npm run test:coverage` | **PASS** (**82 test files**, **331 tests passed**) |
-| `v8` Coverage (`vitest.config.ts` scope) | **88.84% Statements** · **78.77% Branches** · **84.38% Functions** · **92.46% Lines** (thresholds: 80/70/75/82) |
+| `npm run test:coverage` | **PASS** (**87 test files**, **380 tests passed**) |
+| `v8` Coverage (`vitest.config.ts` scope) | **90.55% Statements** · **81.75% Branches** · **86.44% Functions** · **93.09% Lines** (thresholds: 90/80/85/92) |
+| `npm run lint:quality` | **PASS** (zero strict warnings in production; all modules at most 200 lines) |
 | `npm run build` | **PASS** (`vite build` production bundle) |
-| Playwright E2E (`e2e/app.spec.ts`) | Integrated into `.github/workflows/ci.yml` with `@axe-core/playwright` |
+| Playwright E2E (`e2e/app.spec.ts`) | **PASS** (10 browser tests, including 8 routes with no serious or critical axe violations; synthetic provider fixtures) |
 
 ---
 
@@ -277,4 +278,4 @@ npm run check:providers # Probe Gemini + data.gov.in directly with .env keys
 
 </div>
 
-See [maintainability notes](docs/CODE_QUALITY_REPORT.md) for the expanded coverage scope and remaining quality work.
+See [maintainability notes](docs/CODE_QUALITY_REPORT.md) for the verification results, architecture decisions and remaining limits.

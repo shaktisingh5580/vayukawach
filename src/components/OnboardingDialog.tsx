@@ -75,7 +75,9 @@ export function OnboardingDialog({ open, onClose }: OnboardingDialogProps) {
       <ol className="onboarding-progress" aria-label={`Step ${step + 1} of ${STEPS.length}`}>
         {STEPS.map((item, index) => {
           const Icon = item.icon
-          const state = index === step ? 'current' : index < step ? 'done' : 'todo'
+          let state = 'todo'
+          if (index === step) state = 'current'
+          else if (index < step) state = 'done'
           return (
             <li key={item.label} className={`onboarding-step-chip ${state}`}>
               <button

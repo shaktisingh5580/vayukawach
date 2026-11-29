@@ -26,7 +26,7 @@ export const T_MORPH = 0.75
 
 export const BASE_ACCENT = "#4f8ef7"
 
-export const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x)
+export const clamp01 = (x: number) => Math.max(0, Math.min(1, x))
 export const smooth = (x: number) => {
   const t = clamp01(x)
   return t * t * (3 - 2 * t)
@@ -94,14 +94,16 @@ export function hslOf(color: string): [number, number] | null {
   const d = mx - mn
   if (d === 0) return [0, 0]
   const sat = d / (1 - Math.abs(mx + mn - 1))
-  const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4
+  let h = (r - g) / d + 4
+  if (mx === r) h = ((g - b) / d) % 6
+  else if (mx === g) h = (b - r) / d + 2
   return [(h * 60 + 360) % 360, sat]
 }
 
 export type Curve = { ys: Float32Array; peakX: number; lo: number; hi: number; n: number }
 
 export function buildCurve(data: number[]): Curve {
-  const vals = data.length >= 2 ? data : data.length === 1 ? [data[0], data[0]] : [0, 0]
+  const vals = data.length >= 2 ? data : [data[0] ?? 0, data[0] ?? 0]
   const n = vals.length
   let lo = Infinity
   let hi = -Infinity

@@ -55,11 +55,32 @@ describe('PeakChart', () => {
     expect(trigger).toHaveAttribute('aria-expanded', 'false')
   })
 
+  it('supports keyboard arrows, Home, End and focus restoration', () => {
+    const change = vi.fn()
+    render(<PeakChart data={[20, 60]} value={60} periods={['Next 12h', 'Next 24h']} defaultPeriod="Next 24h" onPeriodChange={change} />)
+    const trigger = screen.getByRole('button', { name: 'Next 24h' })
+    fireEvent.click(trigger)
+    const first = screen.getByRole('option', { name: 'Next 12h' })
+    const last = screen.getByRole('option', { name: 'Next 24h' })
+    expect(last).toHaveFocus()
+    fireEvent.keyDown(last, { key: 'Home' })
+    expect(first).toHaveFocus()
+    fireEvent.keyDown(first, { key: 'End' })
+    expect(last).toHaveFocus()
+    fireEvent.keyDown(last, { key: 'ArrowDown' })
+    expect(first).toHaveFocus()
+    fireEvent.keyDown(first, { key: 'ArrowUp' })
+    expect(last).toHaveFocus()
+    fireEvent.click(first)
+    expect(change).toHaveBeenCalledWith('Next 12h')
+    expect(trigger).toHaveFocus()
+  })
+
   it('supports rendering multiple independent PeakChart instances with distinct accents', () => {
     render(
       <div>
-        <PeakChart title="Peak estimated AQI" value={210} valueSuffix="" accent="#e0965e" />
-        <PeakChart title="Peak PM2.5" value={92.4} valueSuffix=" µg/m³" decimals={1} accent="#2ec99a" />
+        <PeakChart data={[180,210]} title="Peak estimated AQI" value={210} valueSuffix="" accent="#e0965e" />
+        <PeakChart data={[80,92.4]} title="Peak PM2.5" value={92.4} valueSuffix=" µg/m³" decimals={1} accent="#2ec99a" />
       </div>,
     )
 

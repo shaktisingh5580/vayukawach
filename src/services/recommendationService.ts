@@ -5,14 +5,13 @@
 import { CATEGORY_SUMMARY, DEFAULT_PROFILE } from '../constants/aqi'
 import type {
   AqiAssessment,
-  AiBrief,
   HourlyPoint,
   PlannerResult,
   Profile,
   Recommendation,
   RecommendationCategory,
 } from '../types'
-import { buildCoreRecommendations, buildHomeAndGroupRecommendations, PLAN_SOURCES } from './plannerBuilders'
+import { buildCoreRecommendations, buildHomeAndGroupRecommendations } from './plannerBuilders'
 import { guidanceRisk } from '../domain/airRisk'
 import { beneficiariesFor, describeContext, findBestWorstWindows } from './plannerWindows'
 
@@ -33,7 +32,7 @@ export function buildPlanner(input: PlanInput): PlannerResult {
   const context = describeContext(assessment, best, worst)
   const aqi = assessment.aqi
   const category = assessment.category
-  const pollutionState = guidanceRisk(aqi, best?.averageAqi ?? null)
+  const pollutionState = guidanceRisk(aqi, best?.peakAqi ?? null)
 
   const ctx = {
     profile,
@@ -84,18 +83,4 @@ const CATEGORY_TITLES: Record<RecommendationCategory, string> = {
 
 export function recommendationTitle(category: RecommendationCategory): string {
   return CATEGORY_TITLES[category]
-}
-
-export function localBriefFallback(input: PlanInput): AiBrief {
-  const planner = buildPlanner(input)
-  return {
-    source: 'unavailable',
-    greeting: null,
-    sections: planner.recommendations.slice(0, 8).map(item => ({
-      title: recommendationTitle(item.category),
-      guidance: item.action,
-    })),
-    sources: [PLAN_SOURCES.cams, PLAN_SOURCES.cpcb],
-    reason: 'AI brief is unavailable, so the deterministic guidance remains active.',
-  }
 }

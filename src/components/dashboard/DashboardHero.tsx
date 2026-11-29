@@ -7,14 +7,15 @@ import { ArrowRight, MapPin, ShieldCheck } from 'lucide-react'
 import { KeyReadings } from '../KeyReadings'
 import type { AqiAssessment, PollutionWindow } from '../../types'
 import { categoryBand } from '../../utils/aqi'
+import { guidanceRisk } from '../../domain/airRisk'
 
-function priorityHeadline(aqi: number | null | undefined): string {
-  if (aqi === null || aqi === undefined) return 'Reduce unnecessary exposure until provider data is confirmed'
-  if (aqi > 400) return 'Stay indoors where you can and keep outdoor trips to essentials'
-  if (aqi > 300) return 'Avoid outdoor exertion and keep outdoor time very short'
-  if (aqi > 200) return 'Keep essential outdoor time short'
-  if (aqi > 100) return 'Plan outdoor activity around the cleaner forecast window'
-  return 'Conditions are relatively clean — a good day to be outdoors'
+function priorityHeadline(aqi: number | null | undefined, bestWindow: PollutionWindow | null): string {
+  const risk = guidanceRisk(aqi ?? null, bestWindow?.peakAqi ?? null)
+  if (risk === 'unavailable') return 'Reduce unnecessary exposure until provider data is confirmed'
+  if (risk === 'very_high') return 'Avoid outdoor exertion and keep outdoor time very short'
+  if (risk === 'severe') return 'Keep essential outdoor time short'
+  if (risk === 'elevated') return 'Recheck outdoor air quality and keep exertion light'
+  return 'Conditions are relatively clean — recheck before outdoor activity'
 }
 
 function priorityReason(
@@ -45,6 +46,7 @@ export function DashboardHero({
   totalActions,
 }: DashboardHeroProps) {
   const band = categoryBand(assessment?.category)
+  const progress = totalActions > 0 ? Math.min(100, Math.max(0, completedActions / totalActions * 100)) : 0
 
   return (
     <section className={`dashboard-hero band-${band}`} aria-labelledby="priority-headline">
@@ -52,7 +54,7 @@ export function DashboardHero({
         <p className="eyebrow">
           <MapPin size={12} aria-hidden="true" /> RIGHT NOW IN {city.toUpperCase()}
         </p>
-        <h2 id="priority-headline">{priorityHeadline(assessment?.aqi)}</h2>
+        <h2 id="priority-headline">{priorityHeadline(assessment?.aqi, bestWindow)}</h2>
         <p className="hero-reason">
           {priorityReason(assessment?.aqi, assessment?.category, bestWindow)}
         </p>
@@ -81,7 +83,7 @@ export function DashboardHero({
         <small>TODAY&apos;S ACTIONS</small>
         <strong>{completedActions} / {totalActions}</strong>
         <div className="hero-progress-track" aria-hidden="true">
-          <span style={{ width: `${(completedActions / totalActions) * 100}%` }} />
+          <span style={{ width: `${progress}%` }} />
         </div>
         <p>{completedActions === totalActions ? 'All three done for today.' : 'Tick them off as you go.'}</p>
       </div>

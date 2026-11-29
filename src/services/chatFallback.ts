@@ -8,6 +8,7 @@
 // with ERR_MODULE_NOT_FOUND before any handler code runs. Vite resolves it either
 // way, which is why the unit tests never caught it.
 import { SOURCE_METADATA, type SourceId } from '../constants/sources.js'
+import { classifyPollution, guidanceRisk } from '../domain/airRisk.js'
 import type { ChatAnswer, Profile } from '../types'
 
 export interface ChatContext {
@@ -16,6 +17,7 @@ export interface ChatContext {
   category: string | null
   pm25: number | null
   bestWindow: string | null
+  bestWindowPeakAqi?: number | null
   worstWindow: string | null
   profile: Pick<Profile, 'roomAreaSqFt' | 'commute' | 'budget' | 'children' | 'elderly' | 'respiratorySensitivity' | 'cardiovascularSensitivity'>
 }
@@ -94,11 +96,13 @@ function sourceIds(context: ChatContext): SourceId[] {
 
 export function fallbackChatAnswer(question: string, context: ChatContext): ChatAnswer {
   const intent = classifyChatIntent(question)
-  const hasAqi = context.aqi !== null
+  const risk = classifyPollution(context.aqi)
+  const hasAqi = risk !== 'unavailable'
   const aqi = hasAqi ? `estimated CPCB-style model AQI ${context.aqi} (${context.category ?? 'category unavailable'})` : 'model AQI is unavailable'
-  const window = context.bestWindow ? ` Use the lower-forecast window ${context.bestWindow} where practical.` : ' No cleaner hourly window is available.'
-  const high = context.aqi !== null && context.aqi > 200
-  const elevated = context.aqi !== null && context.aqi > 100
+  const window = context.bestWindow ? ` The relatively lower-forecast window is ${context.bestWindow}; recheck the actual level before outdoor activity or ventilation.` : ' No cleaner hourly window is available.'
+  const planRisk = guidanceRisk(context.aqi, context.bestWindowPeakAqi ?? null)
+  const high = risk === 'severe' || risk === 'very_high' || planRisk === 'severe' || planRisk === 'very_high'
+  const elevated = planRisk !== 'low'
   const profile = context.profile
   const pm25 = context.pm25 === null ? 'unavailable' : `${context.pm25} µg/m³`
 
@@ -109,6 +113,10 @@ export function fallbackChatAnswer(question: string, context: ChatContext): Chat
     ? `For your ${profile.roomAreaSqFt} sq ft room, prioritise source control and damp cleaning first. If you consider a certified HEPA purifier later, match its rated CADR to the room rather than buying the cheapest unit, and check replacement-filter costs. Avoid ozone-generating devices and improvised electrical filters.`
     : `For your ${profile.roomAreaSqFt} sq ft room, compare a certified HEPA purifier's independently rated CADR with the room size and check replacement-filter costs. A unit rated for roughly this room at 4–5 air changes per hour is appropriately sized; verify the rating on the label. Avoid ozone-generating devices and improvised electrical filters.`
 
+  let exerciseAdvice = `For ${aqi}, keep outdoor exercise light and recheck conditions before a lower-pollution period.${window}`
+  if (!hasAqi) exerciseAdvice = `Live model air-quality data is unavailable right now, so I will not estimate a safe exercise level. Prefer indoor activity and check local conditions before a long session.${window}`
+  else if (high) exerciseAdvice = `With ${aqi}, avoid strenuous outdoor exercise and choose an indoor activity. Keep essential outdoor trips short.${window}`
+
   const answers: Record<ChatIntent, string> = {
     ambient: hasAqi
       ? `Right now the ${aqi} for ${context.city}, with model PM2.5 at ${pm25}. This is a model estimate, not an official CPCB station reading.${window}`
@@ -116,15 +124,11 @@ export function fallbackChatAnswer(question: string, context: ChatContext): Chat
     definition: hasAqi
       ? `PM2.5 is particulate matter 2.5 micrometres or smaller; PM10 is 10 micrometres or smaller. The AQI is one index built from the worst valid pollutant sub-index using CPCB breakpoints, capped at 500. Right now ${context.city} is at ${aqi} with PM2.5 at ${pm25}.${window}`
       : `PM2.5 is particulate matter 2.5 micrometres or smaller; PM10 is 10 micrometres or smaller. The AQI is one index built from the worst valid pollutant sub-index using CPCB breakpoints, capped at 500. Model readings are unavailable right now, so I cannot quote a current value.${window}`,
-    exercise: !hasAqi
-      ? `Live model air-quality data is unavailable right now, so I will not estimate a safe exercise level. Keep outdoor exercise light and check local conditions before a long session.${window}`
-      : high
-        ? `With ${aqi}, avoid strenuous outdoor exercise and choose an indoor activity. Keep essential outdoor trips short.${window}`
-        : `For ${aqi}, keep outdoor exercise light and plan around a lower-pollution period when available.${window}`,
+    exercise: exerciseAdvice,
     purifier: `${purifierAdvice}${window}`,
     ventilation: elevated
-      ? `With ${aqi}, avoid opening windows during higher-pollution periods. Ventilate briefly only when the outdoor forecast is lower and indoor sources need clearing.${window}`
-      : `Use a short ventilation period when outdoor pollution is lower, especially after cooking. If forecast data is missing, check local conditions before opening windows.${window}`,
+      ? `With ${aqi}, avoid opening windows during higher-pollution periods. Recheck actual outdoor readings before ventilation; a relatively lower forecast can still be polluted.${window}`
+      : `Use a short ventilation period only after rechecking that current outdoor pollution is low, especially after cooking. If readings are missing, hold off on wide opening.${window}`,
     children: `For children, keep strenuous outdoor play flexible and plan essential school travel for a lower-pollution period. Follow school and local public-health guidance.${window}`,
     elderly: `For older household members, reduce strenuous outdoor activity during higher-pollution periods and keep essential errands flexible. Follow their clinician's advice for personal health concerns.${window}`,
     pregnancy: `Pregnancy is a reasonable time to reduce avoidable air-pollution exposure, but personal health questions belong with an antenatal clinician. Practical steps: keep outdoor time flexible around the higher-pollution period, use a well-fitting respirator for essential travel if it is comfortable, and keep indoor source control strong.${window}`,

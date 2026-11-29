@@ -104,12 +104,12 @@ export function assessAqi(values: PollutantValues, source: DataSourceKind = 'mod
   )
   const hasParticulate = valid.some(item => item.key === 'pm25' || item.key === 'pm10')
 
-  const coverageReason =
-    valid.length < MIN_VALID_POLLUTANTS
-      ? `Only ${valid.length} of ${pollutants.length} pollutants have usable values. CPCB requires at least ${MIN_VALID_POLLUTANTS}, including particulate matter.`
-      : !hasParticulate
-        ? 'No PM2.5 or PM10 reading is available. CPCB requires a particulate-matter sub-index for an overall AQI.'
-        : null
+  let coverageReason: string | null = null
+  if (valid.length < MIN_VALID_POLLUTANTS) {
+    coverageReason = `Only ${valid.length} of ${pollutants.length} pollutants have usable values. CPCB requires at least ${MIN_VALID_POLLUTANTS}, including particulate matter.`
+  } else if (!hasParticulate) {
+    coverageReason = 'No PM2.5 or PM10 reading is available. CPCB requires a particulate-matter sub-index for an overall AQI.'
+  }
 
   if (coverageReason !== null) {
     return {
@@ -165,7 +165,9 @@ export function categoryBand(category: AqiCategory | null | undefined): string {
 
 export function formatPollutantValue(value: number | null, key: PollutantKey): string {
   if (value === null || !Number.isFinite(value)) return 'Unavailable'
-  const decimals = key === 'co' ? 2 : key === 'pm25' || key === 'pm10' ? 1 : 0
+  let decimals = 0
+  if (key === 'co') decimals = 2
+  else if (key === 'pm25' || key === 'pm10') decimals = 1
   return value.toFixed(decimals)
 }
 

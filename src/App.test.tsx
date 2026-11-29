@@ -76,7 +76,7 @@ describe('application integration', () => {
     expect(screen.getByText(/not an official CPCB station reading/i)).toBeInTheDocument()
     // The dashboard leads with the action, not the number, and names the three
     // moments a household plans around.
-    expect(screen.getByRole('heading', { name: /Plan outdoor activity around the cleaner forecast window/i })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Recheck outdoor air quality and keep exertion light/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Plan around these three moments/i })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /Do these three things today/i })).toBeInTheDocument()
     expect(screen.queryByText('Ananya')).not.toBeInTheDocument()

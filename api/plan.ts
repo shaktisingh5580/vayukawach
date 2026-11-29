@@ -49,10 +49,11 @@ async function handler(req: Request): Promise<Response> {
   const body = parsed.data
   try {
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
-    const result = await callGemini(() => ai.models.generateContent({
+    const result = await callGemini(signal => ai.models.generateContent({
       model: process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite',
       contents: JSON.stringify(buildPromptData(body)),
       config: {
+        abortSignal: signal,
         systemInstruction: PLAN_SYSTEM_INSTRUCTION,
         responseMimeType: 'application/json',
         responseSchema: geminiBriefSchema,
@@ -68,13 +69,14 @@ async function handler(req: Request): Promise<Response> {
       return unavailable(text ? 'Gemini returned an invalid brief.' : 'Gemini returned an empty brief.')
     }
 
+    const safetyContext = { aqi: body.location.aqi, forecastPeakAqi: body.windows.best?.peakAqi ?? null }
     const greeting = clampGreeting(output.data.greeting)
-    const greetingRejected = greeting ? inspectAiText(greeting, { aqi: body.location.aqi }) : []
+    const greetingRejected = greeting ? inspectAiText(greeting, safetyContext) : []
     const rejected = output.data.sections
       .map(section => ({
         title: section.title,
         codes: [
-          ...inspectAiText(section.guidance, { aqi: body.location.aqi }),
+          ...inspectAiText(section.guidance, safetyContext),
           ...(isPlanSectionRelevant(section.title, section.guidance) ? [] : ['off_topic' as const]),
         ],
       }))

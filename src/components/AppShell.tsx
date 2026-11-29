@@ -57,13 +57,9 @@ export function AppShell() {
     end ? pathname === to : pathname === to || pathname.startsWith(`${to}/`)
 
   const assessment = air.data?.model.assessment
-  const statusLabel = air.loading
-    ? 'Loading air data'
-    : air.error
-      ? 'Air data unavailable'
-      : assessment
-        ? `${assessment.category ?? 'AQI unavailable'}`
-        : 'Air data unavailable'
+  let statusLabel = 'Air data unavailable'
+  if (air.loading) statusLabel = 'Loading air data'
+  else if (!air.error && assessment) statusLabel = assessment.category ?? 'AQI unavailable'
 
   return (
     <div className="app-shell">

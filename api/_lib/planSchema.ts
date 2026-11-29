@@ -15,6 +15,7 @@ const windowSchema = z.object({
   start: timeSchema,
   end: timeSchema,
   averageAqi: z.number().min(0).max(500).nullable(),
+  peakAqi: z.number().min(0).max(500).nullable().optional(),
   averagePm25: z.number().min(0).max(2000).nullable(),
 }).strict().nullable()
 
@@ -100,4 +101,4 @@ Return JSON only: {"greeting": string, "sections": [{"title": string, "guidance"
 The "title" value MUST be exactly one of these strings, copied character for character: ${allowedTitleList}. Never invent a title, never reword one, and never repeat one. Use only the titles that apply to this household, up to six sections. "guidance" is one or two sentences and must stay on the topic named by its title.
 "greeting" is at most 140 characters.
 
-Never contradict safe exposure-reduction advice. Never recommend ozone generators or any improvised electrical/DIY filtration or filter attachment. Never diagnose, prescribe, recommend medication, claim specific health improvements, make indoor pollutant reduction percentages, or claim personal choices immediately change city AQI. Do not advise opening windows during elevated pollution unless the supplied cleaner forecast window is explicitly referenced. Use only provided AQI/model values and forecast windows; never invent official station measurements or citations.`
+Never contradict safe exposure-reduction advice. Never recommend ozone generators or any improvised electrical/DIY filtration or filter attachment. Never diagnose, prescribe, recommend medication, claim specific health improvements, make indoor pollutant reduction percentages, or claim personal choices immediately change city AQI. Do not describe a relatively cleaner window as safe. For window-opening advice, require usable low current readings and a forecast whose peak is also low; always advise rechecking live readings. When the peak is unavailable, do not assume safety. Use only provided AQI/model values and forecast windows; never invent official station measurements or citations.`

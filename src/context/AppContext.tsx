@@ -68,11 +68,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const planner = useMemo(
     () =>
       buildPlanner({
-        assessment: air.data?.model.assessment ?? EMPTY_ASSESSMENT,
-        hourly: air.data?.model.hourly ?? [],
+        assessment: air.isStale ? EMPTY_ASSESSMENT : air.data?.model.assessment ?? EMPTY_ASSESSMENT,
+        hourly: air.isStale ? [] : air.data?.model.hourly ?? [],
         profile,
       }),
-    [air.data, profile],
+    [air.data, air.isStale, profile],
   )
 
   const checklist = useMemo(() => checklists[today] ?? [], [checklists, today])

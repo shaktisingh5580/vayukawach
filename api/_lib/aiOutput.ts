@@ -3,6 +3,7 @@
  * Blocks medical advice, ozone devices, unsafe DIY filters, and invented metrics.
  */
 import type { SourceId } from '../../src/constants/sources.js'
+import { guidanceRisk } from '../../src/domain/airRisk.js'
 import { classifyChatIntent, isChatAnswerRelevant } from '../../src/services/chatFallback.js'
 
 export type AiRejectionCode =
@@ -17,6 +18,7 @@ export type AiRejectionCode =
 
 export interface AiSafetyContext {
   aqi: number | null
+  forecastPeakAqi?: number | null
 }
 
 const SAFETY_RULES: readonly { code: AiRejectionCode; pattern: RegExp }[] = [
@@ -67,12 +69,10 @@ function hasUnnegatedMatch(pattern: RegExp, text: string): boolean {
 
 export function inspectAiText(text: string, context: AiSafetyContext): AiRejectionCode[] {
   const rejected = SAFETY_RULES.filter(rule => hasUnnegatedMatch(rule.pattern, text)).map(rule => rule.code)
-  if (
-    context.aqi !== null && context.aqi > 100 &&
-    /\b(?:open|keep open|leave open)\b.{0,35}\bwindows?\b/i.test(text) &&
-    !/\b(?:cleaner|lower|better|less polluted) (?:forecast )?window\b/i.test(text) &&
-    !isNegated(text, text.search(/\b(?:open|keep open|leave open)\b.{0,35}\bwindows?\b/i))
-  ) rejected.push('blind_ventilation')
+  const risk = guidanceRisk(context.aqi, context.forecastPeakAqi ?? null)
+  if (risk !== 'low' && hasUnnegatedMatch(/\b(?:open|keep open|leave open)\b[^.!?;,\n]{0,35}?\bwindows?\b/i, text)) {
+    rejected.push('blind_ventilation')
+  }
   return rejected
 }
 

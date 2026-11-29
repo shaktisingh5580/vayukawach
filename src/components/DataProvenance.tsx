@@ -34,11 +34,9 @@ function formatConcentration(value: number): string {
 export function OfficialCard({ official }: { official: OfficialSnapshot }) {
   const hasAqi = official.available && official.aqi !== null
   const hasPollutants = official.available && official.pollutants.length > 0
-  const heading = hasAqi
-    ? 'Official station reading'
-    : hasPollutants
-      ? 'Official station concentrations'
-      : 'Official data unavailable'
+  let heading = 'Official data unavailable'
+  if (hasAqi) heading = 'Official station reading'
+  else if (hasPollutants) heading = 'Official station concentrations'
 
   return (
     <section className="official-card" aria-labelledby="official-heading">

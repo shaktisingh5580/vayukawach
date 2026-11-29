@@ -12,20 +12,28 @@ import type { PlanRequest } from '../services/planService'
 import { pollutantValue } from '../utils/aqi'
 import { formatRelativeTime } from '../utils/date'
 
+function planProgressTitle(completed: number, total: number): string {
+  if (total === 0) return 'No actions are generated until provider data is usable'
+  if (completed === total) return `All ${total} actions done for today`
+  return `${completed} of ${total} actions done`
+}
+
+function focusLabel(children: number, elderly: number): string {
+  if (children > 0 && elderly > 0) return 'Children and older adults'
+  if (children > 0) return 'Children'
+  if (elderly > 0) return 'Older adults'
+  return 'Sensitive family members'
+}
+
 export default function DailyPlanner() {
   const { planner, air, profile, checklist, toggleChecklistItem, refresh, location } = useApp()
   const completed = planner.recommendations.filter(item => checklist.includes(item.id)).length
   const total = planner.recommendations.length
   const progress = total === 0 ? 0 : (completed / total) * 100
-  let progressTitle = `${completed} of ${total} actions done`
-  if (total === 0) progressTitle = 'No actions are generated until provider data is usable'
-  else if (completed === total) progressTitle = `All ${total} actions done for today`
-  let householdFocus = 'Sensitive family members'
-  if (profile.children > 0 && profile.elderly > 0) householdFocus = 'Children and older adults'
-  else if (profile.children > 0) householdFocus = 'Children'
-  else if (profile.elderly > 0) householdFocus = 'Older adults'
+  const progressTitle = planProgressTitle(completed, total)
+  const householdFocus = focusLabel(profile.children, profile.elderly)
 
-  const assessment = air.data?.model.assessment
+  const assessment = air.isStale ? undefined : air.data?.model.assessment
   const briefRequest: PlanRequest = {
     context: {
       city: location.city,
@@ -33,6 +41,7 @@ export default function DailyPlanner() {
       category: assessment?.category ?? null,
       pm25: pollutantValue(assessment?.pollutants, 'pm25'),
       bestWindow: planner.bestWindow ? `${planner.bestWindow.start}–${planner.bestWindow.end}` : null,
+      bestWindowPeakAqi: planner.bestWindow?.peakAqi ?? null,
       worstWindow: planner.worstWindow ? `${planner.worstWindow.start}–${planner.worstWindow.end}` : null,
       profile,
     },

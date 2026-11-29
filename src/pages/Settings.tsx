@@ -31,6 +31,12 @@ export default function Settings() {
   const [confirmReset, setConfirmReset] = useState(false)
   const navigate = useNavigate()
   const official = air.data?.official
+  let officialStatus = official?.reason ?? 'Not configured'
+  if (official?.available) {
+    officialStatus = official.aqi === null
+      ? 'Configured — official station concentrations (resource has no AQI field)'
+      : 'Configured — official AQI received'
+  }
 
   const save = () => {
     const parsed = profileSchema.safeParse(draft)
@@ -88,11 +94,7 @@ export default function Settings() {
             <div>
               <dt>Official CPCB resource</dt>
               <dd>
-                {official?.available
-                  ? official.aqi !== null
-                    ? 'Configured — official AQI received'
-                    : 'Configured — official station concentrations (resource has no AQI field)'
-                  : official?.reason ?? 'Not configured'}
+                {officialStatus}
               </dd>
             </div>
             <div><dt>Last successful fetch</dt><dd>{air.data?.model.fetchedAt ? new Date(air.data.model.fetchedAt).toLocaleString() : 'Unavailable'}</dd></div>

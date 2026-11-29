@@ -100,6 +100,17 @@ describe('Open-Meteo model adapter', () => {
     expect(result.model.assessment.aqi).toBe(200)
   })
 
+  it('preserves a sub-zero winter temperature rather than marking weather unavailable', async () => {
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input)
+      if (url.includes('air-quality-api')) return jsonResponse(airPayload)
+      if (url.includes('/v1/forecast')) return jsonResponse({ current: { ...weatherPayload.current, temperature_2m: -4.5 } })
+      return jsonResponse({ available: false })
+    }))
+    const result = await fetchAirQuality(location)
+    expect(result.weather?.temperatureC).toBe(-4.5)
+  })
+
   it('leaves missing humidity and wind null rather than inventing zero', async () => {
     vi.stubGlobal(
       'fetch',

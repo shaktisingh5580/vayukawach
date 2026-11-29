@@ -22,6 +22,10 @@ interface Moment {
   icon: typeof Clock3
 }
 
+function aqiLabel(aqi: number | null | undefined): string {
+  return aqi == null ? 'Unavailable' : `AQI ${aqi}`
+}
+
 /**
  * The "what happens today" layer between the priority message and the detailed
  * numbers. Every value comes from the assessment or the planner windows; when a
@@ -34,7 +38,7 @@ export function DayTimeline({ assessment, best, worst }: DayTimelineProps) {
       key: 'now',
       label: 'Now',
       time: 'Current hour',
-      aqi: assessment?.aqi === null || assessment?.aqi === undefined ? 'Unavailable' : `AQI ${assessment.aqi}`,
+      aqi: aqiLabel(assessment?.aqi),
       note: assessment?.category ?? 'No overall index for this hour',
       tone: nowTone,
       icon: Clock3,
@@ -43,7 +47,7 @@ export function DayTimeline({ assessment, best, worst }: DayTimelineProps) {
       key: 'cleaner',
       label: 'Cleaner window',
       time: best ? `${best.start}–${best.end}` : 'Not identified',
-      aqi: best?.averageAqi === null || best?.averageAqi === undefined ? 'Unavailable' : `AQI ${best.averageAqi}`,
+      aqi: aqiLabel(best?.averageAqi),
       note: best
         ? 'Lowest hourly model reading today'
         : 'The hourly series is too incomplete to pick a window',
@@ -54,7 +58,7 @@ export function DayTimeline({ assessment, best, worst }: DayTimelineProps) {
       key: 'higher',
       label: 'Higher-pollution window',
       time: worst ? `${worst.start}–${worst.end}` : 'Not identified',
-      aqi: worst?.averageAqi === null || worst?.averageAqi === undefined ? 'Unavailable' : `AQI ${worst.averageAqi}`,
+      aqi: aqiLabel(worst?.averageAqi),
       note: worst
         ? 'Highest hourly model reading today'
         : 'The hourly series is too incomplete to pick a window',

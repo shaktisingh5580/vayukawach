@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   buildPlanner,
   findBestWorstWindows,
-  localBriefFallback,
   recommendationTitle,
 } from './recommendationService'
 import { assessAqi } from '../utils/aqi'
@@ -19,13 +18,22 @@ const baseValues: PollutantValues = {
   nh3: 50,
 }
 
+function categoryFor(aqi: number): HourlyPoint['category'] {
+  if (aqi <= 50) return 'Good'
+  if (aqi <= 100) return 'Satisfactory'
+  if (aqi <= 200) return 'Moderate'
+  if (aqi <= 300) return 'Poor'
+  if (aqi <= 400) return 'Very Poor'
+  return 'Severe'
+}
+
 function hourly(values: number[]): HourlyPoint[] {
   return values.map((aqi, index) => ({
     time: `2026-11-18T${String(index).padStart(2, '0')}:00`,
     label: `${String(index).padStart(2, '0')}:00`,
     pm25: Math.round(aqi / 2),
     aqi,
-    category: aqi <= 50 ? 'Good' : aqi <= 100 ? 'Satisfactory' : aqi <= 200 ? 'Moderate' : aqi <= 300 ? 'Poor' : aqi <= 400 ? 'Very Poor' : 'Severe',
+    category: categoryFor(aqi),
   }))
 }
 
@@ -52,11 +60,26 @@ describe('forecast windows', () => {
     expect(findBestWorstWindows(points, 2)).toEqual({ best: null, worst: null })
   })
 
+  it('rejects hours that look consecutive by label but are a day apart', () => {
+    const points = hourly([50, 60])
+    points[1] = { ...points[1]!, time: '2026-11-19T01:00' }
+    expect(findBestWorstWindows(points, 2)).toEqual({ best: null, worst: null })
+  })
+
   it('keeps valid windows continuous across midnight', () => {
     const points = hourly([80, 120])
     points[0] = { ...points[0]!, label: '23:00' }
     points[1] = { ...points[1]!, label: '00:00' }
     expect(findBestWorstWindows(points, 2).best).toMatchObject({ start: '23:00', end: '01:00' })
+  })
+
+  it.each([NaN, Infinity, -1, 501])('excludes invalid AQI values (%s) from forecast windows', invalid => {
+    expect(findBestWorstWindows(hourly([50, invalid, 50]), 2)).toEqual({ best: null, worst: null })
+  })
+
+  it('reports the peak as well as the average in a two-hour window', () => {
+    const result = findBestWorstWindows(hourly([0, 160]))
+    expect(result.best).toMatchObject({ averageAqi: 80, peakAqi: 160 })
   })
 
   it('rejects invalid window lengths', () => {
@@ -203,6 +226,14 @@ describe('personalized planner', () => {
     expect(plan.recommendations.find(item => item.id === 'outdoor-worker')?.action).toContain('Live AQI is unavailable')
   })
 
+  it('does not let a low window average conceal a high hourly peak', () => {
+    const clean = assessAqi({ ...baseValues, pm25: 15, pm10: 20, no2: 10 })
+    const plan = buildPlanner({ assessment: clean, hourly: hourly([0, 160]), profile: DEFAULT_PROFILE })
+    expect(plan.bestWindow?.averageAqi).toBe(80)
+    expect(plan.bestWindow?.peakAqi).toBe(160)
+    expect(plan.recommendations.find(item => item.id === 'morning-windows')?.action).toContain('Keep windows closed')
+  })
+
   it('does not treat a severe forecast window as safe even if the current reading is low', () => {
     const clean = assessAqi({ ...baseValues, pm25: 15, pm10: 20, no2: 10 })
     const plan = buildPlanner({ assessment: clean, hourly: hourly([420, 440]), profile: DEFAULT_PROFILE })
@@ -210,16 +241,7 @@ describe('personalized planner', () => {
     expect(plan.recommendations.find(item => item.id === 'outdoor-activity')?.action).toContain('Avoid strenuous outdoor exercise')
   })
 
-  it('provides a deterministic fallback brief with no AI claim', () => {
-    const brief = localBriefFallback({
-      assessment,
-      hourly: hourly([180, 200, 160]),
-      profile: DEFAULT_PROFILE,
-    })
-    expect(brief.source).toBe('unavailable')
-    expect(brief.sections.length).toBeGreaterThan(0)
-    expect(brief.reason).toContain('deterministic')
-  })
+
 
   it('maps categories to readable section titles', () => {
     expect(recommendationTitle('school')).toBe('School and children')

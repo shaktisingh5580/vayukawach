@@ -68,6 +68,15 @@ describe('callGemini', () => {
     expect(run).toHaveBeenCalledTimes(1)
   })
 
+  it('aborts the actual SDK signal when the deadline expires', async () => {
+    let observed: AbortSignal | undefined
+    await expect(callGemini(signal => {
+      observed = signal
+      return new Promise(() => {})
+    }, { timeoutMs: 10 })).rejects.toThrow('timed out')
+    expect(observed?.aborted).toBe(true)
+  })
+
   it('honours an attempt cap of one', async () => {
     const run = vi.fn().mockRejectedValue(overloadError())
     await expect(callGemini(run, { attempts: 1, retryDelayMs: 0 })).rejects.toThrow('high demand')

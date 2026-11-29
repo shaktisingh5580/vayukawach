@@ -8,20 +8,17 @@ import { useApp } from '../context/AppContext'
 import { AqiBadge } from '../components/AqiBadge'
 import { AqiGauge } from '../components/AqiGauge'
 import { HourlyPeakCharts } from '../components/HourlyPeakCharts'
-import { KeyReadings } from '../components/KeyReadings'
+import { AirSummary } from '../components/AirSummary'
 import { PageHeading } from '../components/PageHeading'
 import { RefreshButton } from '../components/RefreshButton'
 import { OfficialCard, ProvenanceNote } from '../components/DataProvenance'
-import { CATEGORY_SUMMARY } from '../constants/aqi'
-import { categoryBand, dominantPollutant, formatPollutantValue } from '../utils/aqi'
+import { formatPollutantValue } from '../utils/aqi'
 import { formatObservedAt } from '../utils/date'
 
 export default function AirQuality() {
   const { air, location, refresh, planner } = useApp()
 
   const assessment = air.data?.model.assessment
-  const dominant = assessment ? dominantPollutant(assessment) : null
-  const band = categoryBand(assessment?.category)
 
   return (
     <div className="page">
@@ -43,41 +40,7 @@ export default function AirQuality() {
 
       {air.data && assessment && (
         <>
-          <section className={`air-summary band-${band}`} aria-labelledby="air-summary-heading">
-            <div className="air-summary-copy">
-              <p className="eyebrow">WHAT THIS MEANS TODAY</p>
-              <h2 id="air-summary-heading">
-                {assessment.aqi === null
-                  ? 'No overall index can be computed from the current model coverage'
-                  : assessment.category
-                    ? CATEGORY_SUMMARY[assessment.category]
-                    : 'Estimated index available; category unavailable'}
-              </h2>
-              <KeyReadings
-                label="Key readings"
-                items={[
-                  { label: 'Estimated AQI', value: assessment.aqi ?? 'Unavailable' },
-                  { label: 'Category', value: assessment.category ?? 'Insufficient coverage' },
-                  {
-                    label: 'Dominant pollutant',
-                    value: dominant
-                      ? `${dominant.label} · ${formatPollutantValue(dominant.value, dominant.key)} ${dominant.unit}`
-                      : 'Unavailable',
-                  },
-                  {
-                    label: 'Cleaner window',
-                    value: planner.bestWindow
-                      ? `${planner.bestWindow.start}–${planner.bestWindow.end}`
-                      : 'Unavailable',
-                  },
-                ]}
-              />
-              <p className="data-note">
-                Estimated CPCB-style index computed from Open-Meteo CAMS model fields. It is not an official CPCB
-                station AQI, and the official card further down stays separate.
-              </p>
-            </div>
-          </section>
+          <AirSummary assessment={assessment} bestWindow={planner.bestWindow} />
 
           <ProvenanceNote
             provider={air.data.model.provider}

@@ -64,6 +64,36 @@ describe('fetchJson', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
+  it('does not retry a malformed provider payload', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(response('not json'))
+    vi.stubGlobal('fetch', fetchMock)
+    await expect(fetchJson('https://example.test', { retries: 2 })).rejects.toThrow('invalid JSON')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('cancels an in-flight request with the caller signal', async () => {
+    const controller = new AbortController()
+    const fetchMock = vi.fn((_url: string, init: RequestInit) => new Promise((_resolve, reject) => {
+      init.signal?.addEventListener('abort', () => reject(init.signal?.reason), { once: true })
+    }))
+    vi.stubGlobal('fetch', fetchMock)
+    const pending = fetchJson('https://example.test', { signal: controller.signal })
+    controller.abort(new Error('Location changed'))
+    await expect(pending).rejects.toThrow('Location changed')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('cancels retry backoff without dispatching another request', async () => {
+    const controller = new AbortController()
+    const fetchMock = vi.fn().mockResolvedValue(response('{}', 503))
+    vi.stubGlobal('fetch', fetchMock)
+    const pending = fetchJson('https://example.test', { retries: 2, signal: controller.signal })
+    const timeout = setTimeout(() => controller.abort(new Error('Stopped')), 10)
+    await expect(pending).rejects.toThrow('Stopped')
+    clearTimeout(timeout)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
   it('retries a server error and then succeeds', async () => {
     const fetchMock = vi
       .fn()

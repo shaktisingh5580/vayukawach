@@ -16,7 +16,7 @@ export const BASE_LIMITATION =
   'Model concentrations are not official CPCB station observations. Guidance is general public-health information, not a diagnosis or prescription.'
 
 import type { PollutionState } from '../domain/airRisk'
-import { morningAdvice, commuteAdvice, outdoorAdvice, purifierAdvice, elderlyAdvice, eveningAdvice, workerAdvice } from './plannerAdvice'
+import { morningAdvice, commuteAdvice, outdoorAdvice, purifierAdvice, elderlyAdvice, eveningAdvice, workerAdvice, outdoorSuggestedTime } from './plannerAdvice'
 
 export interface RecommendationCtx {
   profile: Profile
@@ -32,7 +32,7 @@ export interface RecommendationCtx {
 }
 
 export function buildCoreRecommendations(ctx: RecommendationCtx): Recommendation[] {
-  const { profile, context, best, bestLabel, beneficiaries } = ctx
+  const { profile, context, beneficiaries } = ctx
   const morning = morningAdvice(ctx)
   const outdoor = outdoorAdvice(ctx)
 
@@ -55,7 +55,7 @@ export function buildCoreRecommendations(ctx: RecommendationCtx): Recommendation
       title: 'Choose the lower-exposure commute',
       category: 'commute',
       action: commuteAdvice(ctx),
-      suggestedTime: `Departure around ${best?.start ?? 'a lower-forecast window'}`,
+      suggestedTime: outdoorSuggestedTime(ctx),
       explanation:
         'Roadside concentrations can be higher than city-wide model values, and solo motorised trips add personal emissions. Public transport, carpooling and trip combining reduce both.',
       environmentalContext: `${context} Your saved commute is ${profile.commute}, ${profile.commuteDistanceKm} km one way.`,
@@ -71,7 +71,7 @@ export function buildCoreRecommendations(ctx: RecommendationCtx): Recommendation
       id: 'outdoor-activity',
       ...outdoor,
       category: 'outdoor',
-      suggestedTime: bestLabel,
+      suggestedTime: outdoorSuggestedTime(ctx),
       explanation:
         'Breathing rate rises during exercise, so the same outdoor concentration can mean a larger exposure. Timing activity to a lower-forecast window reduces the exposure proxy.',
       environmentalContext: context,
@@ -103,7 +103,7 @@ export function buildHomeAndGroupRecommendations(ctx: RecommendationCtx): {
       action: (isSevere || pollutionState === 'unavailable')
         ? 'Keep outdoor school travel short, avoid strenuous games, and use a well-fitting particulate respirator for essential travel if local guidance allows. Do not rely on masks to replace exposure reduction.'
         : `Use the cleaner travel window ${bestLabel}, prefer a low-traffic route, and keep outdoor play flexible if conditions worsen.`,
-      suggestedTime: bestLabel,
+      suggestedTime: outdoorSuggestedTime(ctx),
       explanation: 'Children breathe more air relative to their body size and may spend more time outdoors at school. Route and timing choices can reduce exposure without disrupting school.',
       environmentalContext: context, beneficiaries: ['Children', 'School-going students'], cost: 'Free', effort: 'Low',
       benefitType: 'Lower school-travel and play exposure', evidenceLevel: 'Likely',
@@ -125,7 +125,7 @@ export function buildHomeAndGroupRecommendations(ctx: RecommendationCtx): {
     elderly: profile.elderly > 0 ? {
       id: 'elderly-precautions', title: 'Reduce exertion for older household members', category: 'elderly',
       action: elderlyAdvice(ctx),
-      suggestedTime: bestLabel,
+      suggestedTime: outdoorSuggestedTime(ctx),
       explanation: 'Older adults and people with heart or lung conditions can be more sensitive to particulate exposure. Reducing exertion during higher-pollution periods is a practical precaution.',
       environmentalContext: context, beneficiaries: ['Older adults', 'Sensitive adults'], cost: 'Free', effort: 'Low',
       benefitType: 'Lower exposure during routine activity', evidenceLevel: 'Established',
@@ -145,7 +145,7 @@ export function buildHomeAndGroupRecommendations(ctx: RecommendationCtx): {
     evening: {
       id: 'evening-ventilation', title: 'Recheck before evening ventilation', category: 'evening',
       action: eveningAdvice(ctx),
-      suggestedTime: bestLabel,
+      suggestedTime: outdoorSuggestedTime(ctx),
       explanation: 'Evening conditions can change quickly. Using the hourly forecast avoids the common mistake of assuming every evening is cleaner.',
       environmentalContext: context, beneficiaries: [...beneficiaries], cost: 'Free', effort: 'Low',
       benefitType: 'Avoid unnecessary outdoor particle ingress', evidenceLevel: 'Likely',
@@ -155,7 +155,7 @@ export function buildHomeAndGroupRecommendations(ctx: RecommendationCtx): {
     outdoorWorker: profile.outdoorWorker ? {
       id: 'outdoor-worker', title: 'Schedule outdoor work breaks', category: 'outdoor',
       action: workerAdvice(ctx),
-      suggestedTime: bestLabel,
+      suggestedTime: outdoorSuggestedTime(ctx),
       explanation: 'Outdoor workers cannot always choose their hours. Task rotation, breaks and indoor rest areas can still reduce the exposure proxy.',
       environmentalContext: context, beneficiaries: ['Outdoor worker'], cost: 'Free', effort: 'Medium',
       benefitType: 'Lower occupational exposure', evidenceLevel: 'Likely',

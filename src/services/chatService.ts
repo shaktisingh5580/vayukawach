@@ -42,6 +42,7 @@ export async function askVayu(request: ChatRequest): Promise<ChatAnswer> {
         forecast: {
           category: request.context.category,
           bestWindow: request.context.bestWindow,
+          bestWindowPeakAqi: request.context.bestWindowPeakAqi ?? null,
           worstWindow: request.context.worstWindow,
         },
       },

@@ -61,6 +61,13 @@ export function DashboardOverview({ city, assessment, weather, bestWindow }: Das
         </p>
       </section>
 
+      <WeatherOverview weather={weather} bestWindow={bestWindow} />
+    </div>
+  )
+}
+
+function WeatherOverview({ weather, bestWindow }: Pick<DashboardOverviewProps, 'weather' | 'bestWindow'>) {
+  return (
       <section className="weather-card" aria-labelledby="weather-heading">
         <div className="card-heading">
           <div>
@@ -104,6 +111,5 @@ export function DashboardOverview({ city, assessment, weather, bestWindow }: Das
           </div>
         </div>
       </section>
-    </div>
   )
 }

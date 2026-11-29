@@ -64,7 +64,7 @@ export default function AIAdvisor() {
     const el = messagesRef.current
     if (el && (messages.length > 0 || loading)) el.scrollTop = el.scrollHeight
   }, [messages, loading])
-  const assessment = air.data?.model.assessment
+  const assessment = air.isStale ? undefined : air.data?.model.assessment
   const pm25 = pollutantValue(assessment?.pollutants, 'pm25')
   const suggestions = suggestionsFor(assessment?.category ?? null, profile)
 
@@ -84,6 +84,7 @@ export default function AIAdvisor() {
         category: assessment?.category ?? null,
         pm25,
         bestWindow: planner.bestWindow ? `${planner.bestWindow.start}–${planner.bestWindow.end}` : null,
+        bestWindowPeakAqi: planner.bestWindow?.peakAqi ?? null,
         worstWindow: planner.worstWindow ? `${planner.worstWindow.start}–${planner.worstWindow.end}` : null,
         profile,
       },

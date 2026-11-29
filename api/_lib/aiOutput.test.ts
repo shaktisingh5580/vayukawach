@@ -75,6 +75,20 @@ describe('AI output safety and relevance checks', () => {
     )).toContain('unsafe_diy_filtration')
   })
 
+  it.each([
+    { aqi: null, forecastPeakAqi: 60 },
+    { aqi: 60, forecastPeakAqi: null },
+    { aqi: 60, forecastPeakAqi: 420 },
+    { aqi: 420, forecastPeakAqi: 60 },
+  ])('rejects window opening when live or forecast safety is unverified: %j', context => {
+    expect(inspectAiText('Open windows during the cleaner forecast window.', context)).toContain('blind_ventilation')
+  })
+
+  it('does not let a negated first match mask a later affirmative instruction', () => {
+    expect(inspectAiText('Do not open windows now, but open windows tonight.', { aqi: 350 })).toContain('blind_ventilation')
+    expect(inspectAiText('Open windows briefly and recheck conditions.', { aqi: 60, forecastPeakAqi: 80 })).not.toContain('blind_ventilation')
+  })
+
   it('accepts natural wording for a plan section, not just its keywords', () => {
     // The live model wrote this for the "Indoor environment" title. It is on
     // topic, but matched none of the original keywords.

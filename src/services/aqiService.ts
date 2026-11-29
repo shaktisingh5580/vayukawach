@@ -32,8 +32,8 @@ async function fetchWeather(latitude: number, longitude: number): Promise<Weathe
     const parsed = weatherResponseSchema.safeParse(raw)
     if (!parsed.success) return null
     const current = parsed.data.current
-    const temperature = cleanMetric(current.temperature_2m)
-    if (temperature === null) return null
+    const temperature = current.temperature_2m
+    if (temperature == null || !Number.isFinite(temperature)) return null
     const code = cleanMetric(current.weather_code)
     return {
       temperatureC: temperature,

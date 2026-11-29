@@ -54,17 +54,7 @@ export async function requestAiBrief(request: PlanRequest, signal?: AbortSignal)
 
     const parsed = planResponseSchema.safeParse(raw)
     if (!parsed.success) throw new Error('Plan service returned an unexpected response')
-    const data = parsed.data
-    if (data.source === 'unavailable' || data.sections.length === 0) {
-      return unavailable(data.reason ?? 'AI brief is unavailable.')
-    }
-    return {
-      source: 'gemini',
-      greeting: data.greeting ?? null,
-      sections: data.sections.map(section => ({ title: section.title, guidance: section.guidance })),
-      sources: data.sources,
-      reason: null,
-    }
+    return parsed.data
   } catch {
     return unavailable('AI brief is unavailable, so the deterministic plan remains active.')
   }

@@ -30,18 +30,17 @@ function delay(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms))
 }
 
-function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+function withTimeout<T>(run: (signal: AbortSignal) => Promise<T>, ms: number): Promise<T> {
+  const controller = new AbortController()
   return new Promise((resolve, reject) => {
-    const timeout = setTimeout(() => reject(new Error('AI request timed out')), ms)
-    promise.then(
-      value => {
-        clearTimeout(timeout)
-        resolve(value)
-      },
-      error => {
-        clearTimeout(timeout)
-        reject(error)
-      },
+    const timeout = setTimeout(() => {
+      const error = new Error('AI request timed out')
+      controller.abort(error)
+      reject(error)
+    }, ms)
+    Promise.resolve().then(() => run(controller.signal)).then(
+      value => { clearTimeout(timeout); resolve(value) },
+      error => { clearTimeout(timeout); reject(error) },
     )
   })
 }
@@ -86,7 +85,7 @@ export interface GeminiCallOptions {
  * succeeds, so callers keep their existing fallback path.
  */
 export async function callGemini<T>(
-  run: () => Promise<T>,
+  run: (signal: AbortSignal) => Promise<T>,
   options: GeminiCallOptions = {},
 ): Promise<T> {
   const attempts = Math.max(1, options.attempts ?? 2)
@@ -100,7 +99,7 @@ export async function callGemini<T>(
     if (remaining <= 0) break
 
     try {
-      return await withTimeout(run(), remaining)
+      return await withTimeout(run, remaining)
     } catch (error) {
       lastError = error
       if (attempt === attempts || !isTransientGeminiError(error)) break

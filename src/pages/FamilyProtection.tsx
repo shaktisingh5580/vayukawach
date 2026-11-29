@@ -9,6 +9,8 @@ import { useApp } from '../context/AppContext'
 import { PageHeading } from '../components/PageHeading'
 import { useTransientFlag } from '../hooks/useTransientFlag'
 import { CATEGORY_SUMMARY } from '../constants/aqi'
+import { guidanceRisk } from '../domain/airRisk'
+import { familyGuidance } from '../domain/familyGuidance'
 import { buildShareText, copyToClipboard } from '../utils/share'
 
 export default function FamilyProtection() {
@@ -17,10 +19,12 @@ export default function FamilyProtection() {
   const [copyFailed, setCopyFailed] = useState(false)
   const assessment = air.data?.model.assessment
   const category = assessment?.category ?? null
-  const elevated = assessment?.aqi !== null && assessment?.aqi !== undefined && assessment.aqi > 100
-  const severe = assessment?.aqi !== null && assessment?.aqi !== undefined && assessment.aqi > 300
+  const guidance = familyGuidance(guidanceRisk(assessment?.aqi ?? null, planner.bestWindow?.peakAqi ?? null))
   const cleanerWindow = planner.bestWindow ? `${planner.bestWindow.start}–${planner.bestWindow.end}` : null
   const shareText = buildShareText({ city: location.city, assessment, planner })
+  let copyStatus = ''
+  if (copyFailed) copyStatus = 'Copying is blocked in this browser. Open the preview below and copy the text manually.'
+  else if (copied) copyStatus = 'Copied. Paste it into a message to your household or community group.'
 
   const share = async () => {
     setCopyFailed(false)
@@ -34,47 +38,31 @@ export default function FamilyProtection() {
       title: 'Children & students',
       icon: GraduationCap,
       applies: profile.children > 0,
-      text: severe
-        ? 'Keep outdoor school travel short, move strenuous games indoors, and follow school guidance. A well-fitting particulate respirator can be used for essential travel if local guidance allows; it should not replace reducing exposure.'
-        : elevated
-          ? 'Prefer the cleaner travel window, keep outdoor play flexible and avoid busy roads at drop-off and pick-up.'
-          : 'Normal outdoor activity is reasonable. Prefer quieter routes and keep an eye on the hourly forecast.',
+      text: guidance.children,
     },
     {
       title: 'Older adults',
       icon: HeartPulse,
       applies: profile.elderly > 0,
-      text: elevated
-        ? 'Move errands and walks to the cleaner forecast window, avoid sudden strenuous exertion, and keep current medical plans accessible. Seek medical advice if symptoms worsen.'
-        : 'Normal activity is reasonable. Prefer the cleaner window and quieter routes, especially with existing heart or lung conditions.',
+      text: guidance.elderly,
     },
     {
       title: 'Outdoor workers',
       icon: Briefcase,
       applies: profile.outdoorWorker,
-      text: elevated
-        ? 'Shift strenuous tasks away from the higher-pollution window, take breaks in a cleaner indoor area, and discuss exposure controls with your employer.'
-        : 'Use the cleaner forecast window for strenuous tasks and keep water and breaks available.',
+      text: guidance.worker,
     },
     {
       title: 'Respiratory sensitivity',
       icon: Users,
       applies: profile.respiratorySensitivity,
-      text: severe
-        ? 'Minimise outdoor exposure, keep reliever medication accessible as prescribed, and seek medical care for severe breathlessness or chest pain. VayuKawach does not diagnose or prescribe.'
-        : elevated
-          ? 'Reduce prolonged outdoor exertion and choose the cleaner forecast window. Follow your clinician’s plan if symptoms change.'
-          : 'Continue usual activity, but reduce exertion if you notice coughing or wheezing.',
+      text: guidance.respiratory,
     },
     {
       title: 'Cardiovascular sensitivity',
       icon: HeartPulse,
       applies: profile.cardiovascularSensitivity,
-      text: severe
-        ? 'Avoid outdoor exertion and follow your clinician’s advice. Seek urgent care for chest pain or severe shortness of breath.'
-        : elevated
-          ? 'Keep outdoor exertion light and use the cleaner forecast window. Do not stop prescribed medication without medical advice.'
-          : 'Normal activity is generally reasonable; reduce intensity if you feel unwell.',
+      text: guidance.cardiovascular,
     },
   ]
 
@@ -146,11 +134,7 @@ export default function FamilyProtection() {
           </button>
         </div>
         <p className="data-note" role="status" aria-live="polite">
-          {copyFailed
-            ? 'Copying is blocked in this browser. Open the preview below and copy the text manually.'
-            : copied
-              ? 'Copied. Paste it into a message to your household or community group.'
-              : ''}
+          {copyStatus}
         </p>
         <details className="share-preview">
           <summary>Preview the shared text</summary>
