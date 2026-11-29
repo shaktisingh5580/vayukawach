@@ -183,14 +183,24 @@ describe('personalized planner', () => {
     expect(clear.recommendations.find(item => item.id === 'outdoor-worker')?.action).toContain('Use the cleaner window')
   })
 
-  it('does not invent an AQI when coverage is insufficient', () => {
+  it('does not invent an AQI or suggest clean-air ventilation when coverage is insufficient', () => {
     const empty = assessAqi({ pm25: null, pm10: null, no2: null, so2: null, co: null, o3: null, nh3: null })
-    const plan = buildPlanner({ assessment: empty, hourly: [], profile: DEFAULT_PROFILE })
+    const plan = buildPlanner({
+      assessment: empty,
+      hourly: [],
+      profile: { ...DEFAULT_PROFILE, elderly: 1, outdoorWorker: true },
+    })
     expect(plan.recommendations.length).toBeGreaterThan(0)
     expect(plan.bestWindow).toBeNull()
     expect(plan.worstWindow).toBeNull()
     expect(plan.contextSummary).toContain('unavailable')
     expect(plan.contextSummary).not.toContain('AQI 0')
+    expect(plan.recommendations.find(item => item.id === 'morning-windows')?.action).toContain('Hold off on wide window ventilation')
+    expect(plan.recommendations.find(item => item.id === 'outdoor-activity')?.action).toContain('Live AQI is unavailable')
+    expect(plan.recommendations.find(item => item.id === 'outdoor-activity')?.action).not.toContain('reasonable for most people')
+    expect(plan.recommendations.find(item => item.id === 'elderly-precautions')?.action).toContain('Live AQI is unavailable')
+    expect(plan.recommendations.find(item => item.id === 'evening-ventilation')?.action).toContain('Live AQI is unavailable')
+    expect(plan.recommendations.find(item => item.id === 'outdoor-worker')?.action).toContain('Live AQI is unavailable')
   })
 
   it('provides a deterministic fallback brief with no AI claim', () => {

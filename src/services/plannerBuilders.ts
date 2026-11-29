@@ -15,12 +15,15 @@ export const PLAN_SOURCES = {
 export const BASE_LIMITATION =
   'Model concentrations are not official CPCB station observations. Guidance is general public-health information, not a diagnosis or prescription.'
 
+export type PollutionState = 'unavailable' | 'low' | 'elevated' | 'severe' | 'very_high'
+
 export interface RecommendationCtx {
   profile: Profile
   context: string
   best: PollutionWindow | null
   bestLabel: string
   worstLabel: string
+  pollutionState: PollutionState
   isElevated: boolean
   isSevere: boolean
   isVeryHigh: boolean
@@ -28,10 +31,13 @@ export interface RecommendationCtx {
 }
 
 export function buildCoreRecommendations(ctx: RecommendationCtx): Recommendation[] {
-  const { profile, context, best, bestLabel, worstLabel, isElevated, isVeryHigh, beneficiaries } = ctx
-  const morningAction = isElevated
-    ? `Keep windows closed through the morning and rely on indoor source control until ${bestLabel}.`
-    : `Use the cleaner morning window (${bestLabel}) for ventilation and outdoor errands.`
+  const { profile, context, best, bestLabel, worstLabel, pollutionState, isElevated, isVeryHigh, beneficiaries } = ctx
+  const isUnavailable = pollutionState === 'unavailable'
+  const morningAction = isUnavailable
+    ? 'Live AQI is currently unavailable. Hold off on wide window ventilation and rely on indoor source control until a valid reading returns.'
+    : isElevated
+      ? `Keep windows closed through the morning and rely on indoor source control until ${bestLabel}.`
+      : `Use the cleaner morning window (${bestLabel}) for ventilation and outdoor errands.`
 
   const commuteAdvice =
     profile.commute === 'Petrol car' || profile.commute === 'Two-wheeler'
@@ -45,13 +51,15 @@ export function buildCoreRecommendations(ctx: RecommendationCtx): Recommendation
   return [
     {
       id: 'morning-windows',
-      title: isElevated ? 'Protect the morning indoor environment' : 'Use the cleaner morning window',
+      title: isUnavailable ? 'Monitor air quality before ventilating' : isElevated ? 'Protect the morning indoor environment' : 'Use the cleaner morning window',
       category: 'morning',
       action: morningAction,
-      suggestedTime: isElevated ? `Until ${best?.start ?? 'the next cleaner window'}` : best?.start ?? 'Morning',
-      explanation: isElevated
-        ? 'Outdoor particulate levels are elevated. Closing windows reduces outdoor particle ingress while indoor cooking and dust sources are controlled.'
-        : 'The forecast shows a relatively lower-pollution period, so short ventilation can refresh indoor air without a large pollution penalty.',
+      suggestedTime: isUnavailable ? 'Once a valid reading loads' : isElevated ? `Until ${best?.start ?? 'the next cleaner window'}` : best?.start ?? 'Morning',
+      explanation: isUnavailable
+        ? 'When pollutant coverage is incomplete, VayuKawach avoids assuming outdoor air is clean.'
+        : isElevated
+          ? 'Outdoor particulate levels are elevated. Closing windows reduces outdoor particle ingress while indoor cooking and dust sources are controlled.'
+          : 'The forecast shows a relatively lower-pollution period, so short ventilation can refresh indoor air without a large pollution penalty.',
       environmentalContext: context,
       beneficiaries: [...beneficiaries],
       cost: 'Free',
@@ -80,13 +88,15 @@ export function buildCoreRecommendations(ctx: RecommendationCtx): Recommendation
     },
     {
       id: 'outdoor-activity',
-      title: isVeryHigh ? 'Move exercise indoors' : isElevated ? 'Keep outdoor exercise light and short' : 'Use the cleaner outdoor window',
+      title: isUnavailable ? 'Keep outdoor activity cautious until AQI updates' : isVeryHigh ? 'Move exercise indoors' : isElevated ? 'Keep outdoor exercise light and short' : 'Use the cleaner outdoor window',
       category: 'outdoor',
-      action: isVeryHigh
-        ? 'Avoid strenuous outdoor exercise. Use an indoor activity and keep essential outdoor trips short.'
-        : isElevated
-          ? `If you exercise outdoors, choose ${bestLabel} and reduce intensity and duration. Children and sensitive adults should use indoor alternatives.`
-          : `Outdoor activity is reasonable for most people; prefer ${bestLabel} and avoid busy roads.`,
+      action: isUnavailable
+        ? 'Live AQI is unavailable; prefer moderate activity away from busy roads and recheck once a valid reading loads.'
+        : isVeryHigh
+          ? 'Avoid strenuous outdoor exercise. Use an indoor activity and keep essential outdoor trips short.'
+          : isElevated
+            ? `If you exercise outdoors, choose ${bestLabel} and reduce intensity and duration. Children and sensitive adults should use indoor alternatives.`
+            : `Outdoor activity is reasonable for most people; prefer ${bestLabel} and avoid busy roads.`,
       suggestedTime: bestLabel,
       explanation:
         'Breathing rate rises during exercise, so the same outdoor concentration can mean a larger exposure. Timing activity to a lower-forecast window reduces the exposure proxy.',
@@ -110,7 +120,8 @@ export function buildHomeAndGroupRecommendations(ctx: RecommendationCtx): {
   evening: Recommendation
   outdoorWorker: Recommendation | null
 } {
-  const { profile, context, bestLabel, worstLabel, isElevated, isSevere, beneficiaries } = ctx
+  const { profile, context, bestLabel, worstLabel, pollutionState, isElevated, isSevere, beneficiaries } = ctx
+  const isUnavailable = pollutionState === 'unavailable'
   const cadr = estimateCadr({ areaSqFt: profile.roomAreaSqFt })
   const purifierAdvice = profile.hasPurifier
     ? `Check that your purifier's rated CADR is at least ${cadr.cadrM3hLow}–${cadr.cadrM3hHigh} m³/h for the configured room, and clean or replace filters on schedule.`
@@ -145,9 +156,11 @@ export function buildHomeAndGroupRecommendations(ctx: RecommendationCtx): {
     },
     elderly: profile.elderly > 0 ? {
       id: 'elderly-precautions', title: 'Reduce exertion for older household members', category: 'elderly',
-      action: isElevated
-        ? 'Move errands and walks to the cleaner forecast window, keep essential medicines and care plans accessible, and seek medical advice if symptoms worsen.'
-        : 'Normal activity is reasonable, but prefer quieter routes and the cleaner forecast window.',
+      action: isUnavailable
+        ? 'Live AQI is unavailable; prefer light indoor activity or quiet low-traffic routes and keep essential medicines accessible.'
+        : isElevated
+          ? 'Move errands and walks to the cleaner forecast window, keep essential medicines and care plans accessible, and seek medical advice if symptoms worsen.'
+          : 'Normal activity is reasonable, but prefer quieter routes and the cleaner forecast window.',
       suggestedTime: bestLabel,
       explanation: 'Older adults and people with heart or lung conditions can be more sensitive to particulate exposure. Reducing exertion during higher-pollution periods is a practical precaution.',
       environmentalContext: context, beneficiaries: ['Older adults', 'Sensitive adults'], cost: 'Free', effort: 'Low',
@@ -167,9 +180,11 @@ export function buildHomeAndGroupRecommendations(ctx: RecommendationCtx): {
     },
     evening: {
       id: 'evening-ventilation', title: 'Recheck before evening ventilation', category: 'evening',
-      action: isElevated
-        ? `Check the hourly forecast before reopening windows. If ${bestLabel} still has an elevated index, keep windows closed and run filtration or source control.`
-        : `Open windows briefly during ${bestLabel}, then close them if outdoor levels rise.`,
+      action: isUnavailable
+        ? 'Live AQI is unavailable; check for an updated reading before opening windows for evening ventilation.'
+        : isElevated
+          ? `Check the hourly forecast before reopening windows. If ${bestLabel} still has an elevated index, keep windows closed and run filtration or source control.`
+          : `Open windows briefly during ${bestLabel}, then close them if outdoor levels rise.`,
       suggestedTime: bestLabel,
       explanation: 'Evening conditions can change quickly. Using the hourly forecast avoids the common mistake of assuming every evening is cleaner.',
       environmentalContext: context, beneficiaries: [...beneficiaries], cost: 'Free', effort: 'Low',
@@ -179,9 +194,11 @@ export function buildHomeAndGroupRecommendations(ctx: RecommendationCtx): {
     },
     outdoorWorker: profile.outdoorWorker ? {
       id: 'outdoor-worker', title: 'Schedule outdoor work breaks', category: 'outdoor',
-      action: isElevated
-        ? `Shift strenuous tasks away from ${worstLabel}, take breaks in a cleaner indoor area, and discuss exposure controls with your employer.`
-        : `Use the cleaner window ${bestLabel} for strenuous tasks and keep water and breaks available.`,
+      action: isUnavailable
+        ? 'Live AQI is unavailable; keep breaks in a cleaner indoor area when possible and recheck conditions before strenuous tasks.'
+        : isElevated
+          ? `Shift strenuous tasks away from ${worstLabel}, take breaks in a cleaner indoor area, and discuss exposure controls with your employer.`
+          : `Use the cleaner window ${bestLabel} for strenuous tasks and keep water and breaks available.`,
       suggestedTime: bestLabel,
       explanation: 'Outdoor workers cannot always choose their hours. Task rotation, breaks and indoor rest areas can still reduce the exposure proxy.',
       environmentalContext: context, beneficiaries: ['Outdoor worker'], cost: 'Free', effort: 'Medium',

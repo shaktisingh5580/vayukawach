@@ -9,6 +9,7 @@ describe('plannerBuilders', () => {
     best: { start: '14:00', end: '16:00', averageAqi: 140, averagePm25: 72 },
     bestLabel: '14:00–16:00',
     worstLabel: '07:00–09:00',
+    pollutionState: 'severe' as const,
     isElevated: true,
     isSevere: true,
     isVeryHigh: false,

@@ -12,7 +12,7 @@ import type {
   Recommendation,
   RecommendationCategory,
 } from '../types'
-import { buildCoreRecommendations, buildHomeAndGroupRecommendations, PLAN_SOURCES } from './plannerBuilders'
+import { buildCoreRecommendations, buildHomeAndGroupRecommendations, PLAN_SOURCES, type PollutionState } from './plannerBuilders'
 import { beneficiariesFor, describeContext, findBestWorstWindows } from './plannerWindows'
 
 export { findBestWorstWindows }
@@ -32,6 +32,16 @@ export function buildPlanner(input: PlanInput): PlannerResult {
   const context = describeContext(assessment, best, worst)
   const aqi = assessment.aqi
   const category = assessment.category
+  const pollutionState: PollutionState =
+    aqi === null
+      ? 'unavailable'
+      : aqi > 300
+        ? 'very_high'
+        : aqi > 200
+          ? 'severe'
+          : aqi > 100
+            ? 'elevated'
+            : 'low'
 
   const ctx = {
     profile,
@@ -39,9 +49,10 @@ export function buildPlanner(input: PlanInput): PlannerResult {
     best,
     bestLabel: best ? `${best.start}–${best.end}` : 'a lower-pollution forecast window, once available',
     worstLabel: worst ? `${worst.start}–${worst.end}` : 'the highest-pollution forecast window',
-    isElevated: aqi !== null && aqi > 100,
-    isSevere: aqi !== null && aqi > 200,
-    isVeryHigh: aqi !== null && aqi > 300,
+    pollutionState,
+    isElevated: pollutionState === 'elevated' || pollutionState === 'severe' || pollutionState === 'very_high',
+    isSevere: pollutionState === 'severe' || pollutionState === 'very_high',
+    isVeryHigh: pollutionState === 'very_high',
     beneficiaries: beneficiariesFor(profile),
   }
 
