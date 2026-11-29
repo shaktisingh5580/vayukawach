@@ -68,6 +68,8 @@ async function handler(req: Request): Promise<Response> {
       return unavailable(text ? 'Gemini returned an invalid brief.' : 'Gemini returned an empty brief.')
     }
 
+    const greeting = clampGreeting(output.data.greeting)
+    const greetingRejected = greeting ? inspectAiText(greeting, { aqi: body.location.aqi }) : []
     const rejected = output.data.sections
       .map(section => ({
         title: section.title,
@@ -77,14 +79,14 @@ async function handler(req: Request): Promise<Response> {
         ],
       }))
       .filter(entry => entry.codes.length > 0)
-    if (rejected.length > 0) {
-      console.warn('[api/plan] rejected AI brief:', JSON.stringify(rejected))
+    if (greetingRejected.length > 0 || rejected.length > 0) {
+      console.warn('[api/plan] rejected AI brief:', JSON.stringify({ greetingRejected, rejected }))
       return unavailable('Gemini brief failed VayuKawach safety or relevance checks.')
     }
 
     const response = planResponseSchema.safeParse({
       source: 'gemini',
-      greeting: clampGreeting(output.data.greeting),
+      greeting,
       sections: output.data.sections,
       sources: planSourceIds(body),
       reason: null,

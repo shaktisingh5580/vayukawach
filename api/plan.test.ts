@@ -241,4 +241,49 @@ describe('POST /api/plan', () => {
     const failed = (await (await handler(request({}, '10.1.0.9'))).json()) as { source: string; reason: string }
     expect(failed.reason).toContain('temporarily unavailable')
   })
+
+  it('rejects unsafe greetings, duplicate section titles, and briefs exceeding six sections', async () => {
+    process.env.GEMINI_API_KEY = 'test-key'
+
+    generateContent.mockResolvedValue({
+      text: JSON.stringify({
+        greeting: 'Use an ozone generator in your bedroom tonight.',
+        sections: [{ title: 'Indoor environment', guidance: 'Run the kitchen exhaust while cooking.' }],
+      }),
+    })
+    const unsafeGreeting = (await (await handler(request({}, '10.1.0.51'))).json()) as { source: string; reason: string }
+    expect(unsafeGreeting.source).toBe('unavailable')
+    expect(unsafeGreeting.reason).toContain('safety')
+
+    generateContent.mockResolvedValue({
+      text: JSON.stringify({
+        greeting: 'Good morning',
+        sections: [
+          { title: 'Commute', guidance: 'Use the metro instead of solo driving today.' },
+          { title: 'Commute', guidance: 'Avoid congested roadside traffic during peak hours.' },
+        ],
+      }),
+    })
+    const duplicateTitles = (await (await handler(request({}, '10.1.0.52'))).json()) as { source: string; reason: string }
+    expect(duplicateTitles.source).toBe('unavailable')
+    expect(duplicateTitles.reason).toContain('invalid brief')
+
+    generateContent.mockResolvedValue({
+      text: JSON.stringify({
+        greeting: 'Good morning',
+        sections: [
+          { title: 'Morning routine', guidance: 'Keep windows closed until the cleaner window.' },
+          { title: 'Commute', guidance: 'Use the metro instead of solo driving today.' },
+          { title: 'Outdoor activity', guidance: 'Keep outdoor exercise short and light today.' },
+          { title: 'Indoor environment', guidance: 'Run the kitchen exhaust while cooking.' },
+          { title: 'School and children', guidance: 'Prefer a low-traffic route for school travel.' },
+          { title: 'Elderly precautions', guidance: 'Shift errands to the cleaner window today.' },
+          { title: 'Evening routine', guidance: 'Recheck the hourly forecast before ventilating.' },
+        ],
+      }),
+    })
+    const tooMany = (await (await handler(request({}, '10.1.0.53'))).json()) as { source: string; reason: string }
+    expect(tooMany.source).toBe('unavailable')
+    expect(tooMany.reason).toContain('invalid brief')
+  })
 })

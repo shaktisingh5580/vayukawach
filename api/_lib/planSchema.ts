@@ -69,14 +69,17 @@ export const briefSchema = z.object({
   sections: z.array(z.object({
     title: z.enum(sectionTitles),
     guidance: z.string().trim().min(10).max(600),
-  }).strict()).min(1).max(8),
+  }).strict()).min(1).max(6).refine(
+    items => new Set(items.map(item => item.title)).size === items.length,
+    'Duplicate section titles are not allowed',
+  ),
 }).strict()
 
 const sourceIds = Object.keys(SOURCE_METADATA) as [keyof typeof SOURCE_METADATA, ...(keyof typeof SOURCE_METADATA)[]]
 export const planResponseSchema = z.object({
   source: z.enum(['gemini', 'unavailable']),
   greeting: z.string().max(160).nullable(),
-  sections: z.array(z.object({ title: z.enum(sectionTitles), guidance: z.string() }).strict()).max(8),
+  sections: z.array(z.object({ title: z.enum(sectionTitles), guidance: z.string() }).strict()).max(6),
   sources: z.array(z.enum(sourceIds)).max(5),
   reason: z.string().max(300).nullable(),
 }).strict()
