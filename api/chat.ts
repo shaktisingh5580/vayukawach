@@ -1,3 +1,7 @@
+/**
+ * POST /api/chat serverless handler grounding Gemini responses in local AQI context.
+ * Validates input/output with Zod and falls back to deterministic chat guidance.
+ */
 import { z } from 'zod'
 import { GoogleGenAI } from '@google/genai'
 import { AQI_CATEGORY_RANGES, BUDGET_BANDS, COMMUTE_MODES } from '../src/constants/aqi.js'
@@ -6,8 +10,7 @@ import { classifyChatIntent, fallbackChatAnswer, type ChatContext } from '../src
 import { withVercelRuntime } from './_lib/adapter.js'
 import { callGemini } from './_lib/gemini.js'
 import { chatSourceIds, inspectAiText, isChatOutputRelevant } from './_lib/aiOutput.js'
-import { readJsonBody } from './_lib/requestBody.js'
-import { checkRateLimit, clientKey } from './_lib/rateLimit.js'
+import { parsePostRequest } from './_lib/postRequest.js'
 
 export const config = { runtime: 'nodejs', maxDuration: 25 }
 
@@ -82,18 +85,13 @@ function extractJson(text: string): unknown {
 }
 
 async function handler(req: Request): Promise<Response> {
-  const limit = await checkRateLimit(`chat:${clientKey(req)}`, 20)
-  if (!limit.allowed) {
-    return Response.json({ error: 'Too many requests' }, { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } })
-  }
-  if (req.method !== 'POST') {
-    return Response.json({ error: 'Method not allowed' }, { status: 405, headers: { Allow: 'POST' } })
-  }
-  const bodyResult = await readJsonBody(req, 12_000)
-  if (!bodyResult.ok) return Response.json({ error: bodyResult.status === 413 ? 'Request too large' : 'Invalid JSON' }, { status: bodyResult.status })
-
-  const parsed = requestSchema.safeParse(bodyResult.value)
-  if (!parsed.success) return Response.json({ error: 'Invalid request' }, { status: 400 })
+  const parsed = await parsePostRequest(req, {
+    rateLimitPrefix: 'chat',
+    rateLimitMax: 20,
+    maxBytes: 12_000,
+    schema: requestSchema,
+  })
+  if (!parsed.ok) return parsed.response
   const body = parsed.data
   if (!process.env.GEMINI_API_KEY || classifyChatIntent(body.message) === 'unknown') return fallbackResponse(body)
 

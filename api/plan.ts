@@ -1,3 +1,7 @@
+/**
+ * POST /api/plan serverless handler generating optional Gemini daily plan briefs.
+ * Screens outputs via aiOutput safety rules and keeps deterministic plans primary.
+ */
 import { GoogleGenAI } from '@google/genai'
 import { inspectAiText, isPlanSectionRelevant, planSourceIds } from './_lib/aiOutput.js'
 import { withVercelRuntime } from './_lib/adapter.js'
@@ -12,8 +16,7 @@ import {
   planResponseSchema,
   type PlanBody,
 } from './_lib/planSchema.js'
-import { readJsonBody } from './_lib/requestBody.js'
-import { checkRateLimit, clientKey } from './_lib/rateLimit.js'
+import { parsePostRequest } from './_lib/postRequest.js'
 
 export const config = { runtime: 'nodejs', maxDuration: 25 }
 
@@ -34,20 +37,13 @@ function buildPromptData(body: PlanBody) {
 }
 
 async function handler(req: Request): Promise<Response> {
-  const limit = await checkRateLimit(`plan:${clientKey(req)}`, 10)
-  if (!limit.allowed) {
-    return Response.json({ error: 'Too many requests' }, { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } })
-  }
-  if (req.method !== 'POST') {
-    return Response.json({ error: 'Method not allowed' }, { status: 405, headers: { Allow: 'POST' } })
-  }
-
-  const bodyResult = await readJsonBody(req, 16_000)
-  if (!bodyResult.ok) {
-    return Response.json({ error: bodyResult.status === 413 ? 'Request too large' : 'Invalid JSON' }, { status: bodyResult.status })
-  }
-  const parsed = planRequestSchema.safeParse(bodyResult.value)
-  if (!parsed.success) return Response.json({ error: 'Invalid request' }, { status: 400 })
+  const parsed = await parsePostRequest(req, {
+    rateLimitPrefix: 'plan',
+    rateLimitMax: 10,
+    maxBytes: 16_000,
+    schema: planRequestSchema,
+  })
+  if (!parsed.ok) return parsed.response
   if (!process.env.GEMINI_API_KEY) return unavailable('Gemini is not configured; the deterministic plan remains active.')
 
   const body = parsed.data
